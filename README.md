@@ -1,6 +1,6 @@
 ## R4EWS_Projekt
 
-#LASSE FUNKEL
+# LASSE FUNKEL
 Test von Florian
 TEST COMMIT
 ## Getting started
