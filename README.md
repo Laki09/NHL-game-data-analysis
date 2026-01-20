@@ -1,2 +1,1 @@
-# Prädiktive Analyse der Korrelation zwischen Behandlungsmethode und Mortalität bei Krebspatienten
-
+# Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten
