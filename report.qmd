@@ -1,7 +1,7 @@
 ---
 title: "Krebsdaten Dänemark"
-author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll"
-format: html
+author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll, Florian Poschner"
+format: pdf
 ---
 ```{r}
 library(tidyverse)
