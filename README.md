@@ -1,15 +1,15 @@
 # Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten
 
-##Einleitung
+## Einleitung
 
 
-##Explorative Datenanalyse
+## Explorative Datenanalyse
 
 
-##Methoden
+## Methoden
 
 
-##Ergebnisse und Schlussfolgerungen
+## Ergebnisse und Schlussfolgerungen
 
 
-###Referenzen
+### Referenzen
