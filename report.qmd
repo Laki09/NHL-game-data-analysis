@@ -1,0 +1,12 @@
+---
+title: "Krebsdaten Dänemark"
+author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll"
+format: html
+---
+```{r}
+library(tidyverse)
+library(quarto)
+daten <- read_csv("cancer_data_denmark.csv")
+head(daten)
+```
+
