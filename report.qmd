@@ -6,6 +6,7 @@ format: html
 ```{r}
 library(tidyverse)
 library(quarto)
+library(ggplot2)
 daten <- read_csv("cancer_data_denmark.csv")
 head(daten)
 ```
