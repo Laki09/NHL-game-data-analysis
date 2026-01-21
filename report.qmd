@@ -16,7 +16,7 @@ bibliography: referenzen.bib
 # Einleitung
 In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
 Dabei konzentrieren wir uns besonders auf...
-Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (https://www.kaggle.com/datasets/khushikyad001/cancer-patient-data-in-denmark/data), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
+Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_cancer), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
 
 
 
