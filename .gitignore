@@ -2,3 +2,7 @@
 .Rhistory
 .RData
 .Ruserdata
+.report.tex
+.report_files
+.projekt.Rproj
+.report.log
