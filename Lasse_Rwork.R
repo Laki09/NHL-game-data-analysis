@@ -1,11 +1,11 @@
-data <- # von Lars gecleante CSV
+data <- read.csv("cancer_synthetic_10000.csv")
 #nötige library laden
 library(ggplot2)
 
 # quickcheck ob normalverteilungsannahme erfüllt ist
-ggplot(data, aes(x = Survival_Months, fill = Cancer_Type)) +
-  geom_histogram(bins = 15, color = "black", alpha = 0.8) +
-  facet_wrap(~ Cancer_Type) + theme_bw() +
+ggplot(data, aes(x = log(Überlebensmonate), fill = Krebstyp)) +
+  geom_density(color = "black", alpha = 0.8) +
+  facet_wrap(~ Krebstyp) + theme_bw() +
   labs(title = "Verteilung der Überlebensmonate pro Krebsart",
        x = "Überlebensmonate", y = "Anzahl Patienten")
 # Varianzhomogenität überprüfen

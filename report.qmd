@@ -125,6 +125,91 @@ str(lung_data)
 
 ## Lasse
 
+Im folgenden werden wir überprüfen, ob die erwartete Überlebensdauer vom Krebstyp abhängt. Dafür führen wir eine _ANalysis Of VAriances_ (ANOVA) durch. Diese Analyse ist schon in R implementiert (`aov()`). Das Prinzip ist das selbe wie bei einem _t-test_ nur das wir jetzt drei (anstelle von 2) verschiedene Stichproben miteinander vergleichen.
+Wir haben also eine Null- und eine Alternativhypothese:
+
+$$
+\begin{aligned}
+&H_0 : \mu_1 = \mu_2 = \mu_3; \; H_1 : \text{Es existieren} i,j: \mu_i \neq \mu_j,
+&\text{wobei: }
+\mu_i = 
+\begin{cases} 
+\mu_1, & \text{wenn Krebstyp = Lungenkrebs} \\
+\mu_2, & \text{wenn Krebstyp = Darmkrebs} \\
+\mu_3, & \text{wenn Krebstyp = Brustkrebs} 
+\end{cases}
+\end{aligned}
+$$
+
+Bevor wir das jedoch machen können, müssen wir zwei 
+Annahmen überprüfen:
+
+1. Die Variablen müssen Normalverteilt sein.
+2. Die Varianzen der Variablen müssen homogen sein.
+
+### Überprüfung der Normalverteilung
+```{r}
+#| echo: false
+
+data <- read.csv("cancer_synthetic_10000.csv")
+
+#nötige library laden
+library(ggplot2)
+
+# quickcheck ob normalverteilungsannahme erfüllt ist
+ggplot(data, aes(x = Überlebensmonate, fill = Krebstyp)) +
+  geom_histogram(bins = 40, color = "black", alpha = 1) +
+  facet_wrap(~ Krebstyp) + theme_minimal() +
+  labs(title = "Überlebensmonate",
+       x = "Überlebensmonate", y = "Anzahl Patienten")
+```
+Wir sehen eine rechtsschiefe Glockenkurve, da viele Patienten früh sterben. Für unsere Methode benötigen wir allerdings normalverteilte Variablen. Dies können wir durch logarithmieren korrigieren.
+```{r}
+#| echo: false
+
+  # rechtsschief, korrektur durch log(Überlebensmonate + 1)
+ggplot(data, aes(x = log(Überlebensmonate + 1), fill = Krebstyp)) +
+  geom_histogram(bins = 40, color = "black", alpha = 1) +
+  facet_wrap(~ Krebstyp) + theme_minimal() +
+  labs(title = "Überlebensmonate",
+       x = "log(Überlebensmonate + 1)", y = "Anzahl Patienten")
+```
+Das sieht jetzt deutlich besser aus, und wir müssen lediglich unsere zweite Vorraussetzung überprüfen, die Varianzhomogenität:
+
+
+### Überprüfung der Varianzhomogenität
+```{r}
+#| echo: false
+
+# Varianzhomogenität überprüfen
+
+# (genauer von Marius überprüfen lassen)
+```
+### ANOVA
+
+
+Im allerersten Schritt überprüfen wir jetzt natürlich ob sich die Mittelwerte überhaupt voneinander unterscheiden.
+```{r}
+#| echo: false
+# ANOVA: Hängt die Lebenserwartung vom Krebstyp ab?
+# Nullhypothese: alle Erwartungswerte sind gleich
+# Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
+
+# 1. Unterscheiden sich die Mittelwerte überhaupt?
+# berechne Mittelwerte
+result <- data %>%
+  group_by(Krebstyp) %>%
+  summarise(Totale_Monate = sum(Überlebensmonate, na.rm = TRUE)) %>%
+  arrange(desc(Totale_Monate))
+
+
+# 2. Globaler F-Test (Hauptteil der ANOVA)
+  # "Statistik: der Weg zur Datenanalyse", Seite 504-507
+
+# 3. Post-Hoc-Test (Turkey-Test)
+
+# 5. Visualisierung
+```
 ## Levin
 
 # Ergebnisse und Schlussfolgerungen
