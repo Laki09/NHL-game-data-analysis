@@ -1,13 +1,63 @@
 ---
+<<<<<<< HEAD
 title: "Krebsdaten Dänemark"
 author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll, Florian Poschner"
 format: pdf
+=======
+title: "Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten"
+author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll"
+format: 
+  pdf:
+    documentclass: scrartcl
+    number-sections: true
+    cite-method: biblatex
+    mainfont: "Times New Roman"
+bibliography: referenzen.bib
+>>>>>>> lars
 ---
+
+
+
+
+# Einleitung
+In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
+Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
+Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_cancer), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
+
+
+
 ```{r}
-library(tidyverse)
+#| echo: false
+#| message: false
+#| warning: false
 library(quarto)
+<<<<<<< HEAD
 library(ggplot2)
+=======
+library(tidyverse)
+>>>>>>> lars
 daten <- read_csv("cancer_data_denmark.csv")
+```
+
+
+# Explorative Datenanalyse
+```{r}
+#| echo: FALSE
 head(daten)
 ```
+
+
+# Statistische Methoden
+
+
+
+
+# Ergebnisse und Schlussfolgerungen
+
+
+
+# Literaturverzeichnis {.unnumbered}
+
+::: {#refs}
+:::
 
