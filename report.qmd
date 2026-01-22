@@ -18,8 +18,6 @@ In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsm
 Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
 Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_cancer), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
 
-
-
 ```{r}
 #| echo: false
 #| message: false
@@ -27,15 +25,33 @@ Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_canc
 library(quarto)
 library(ggplot2)
 library(tidyverse)
-daten <- read_csv("cancer_data_denmark.csv")
+library(dplyr)
 ```
 
 
-# Explorative Datenanalyse
+
+Als ersten Schritt laden wir die Daten in ein geeignetes Format, um eine weiterführende Analyse durchführen zu können.
 ```{r}
-#| echo: FALSE
-head(daten)
+#| message: false
+data <- read_csv("cancer_data_denmark.csv")
 ```
+
+# Datenbereinigung
+Um eine fokussierte Analyse durchführen zu können, reduzieren wir den Datensatz zunächst auf die für unsere Fragestellung relevanten Variablen. Spalten wie Region, Diagnosis_Date oder Lymph_Nodes_Examined berücksichtigen wir nicht, da sie für die folgende Analyse keine inhaltliche Bedeutung haben.
+Für die Auswahl der relevanten Variablen verwenden wir die Funktion select() aus dem Paket dplyr.
+```{r}
+#| message: false
+data <- select(data, Patient_ID, Age, Gender, Cancer_Type, Stage, Tumor_Size_cm, Smoking_Status, Alcohol_Consumption, BMI, Comorbidities, Survival_Months, Income_Level)
+```
+
+Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten Krebsarten. Hierzu erstellen wir separate Teilmengen für Lungenkrebs, Darmkrebs und Leukämie.
+```{r}
+#| message: false
+lung_data <- filter(data, Cancer_Type == "Lung")
+colon_data <- filter(data, Cancer_Type == "Colon")
+leukemia_data <- filter(data, Cancer_Type == "Leukemia") 
+```
+# Explorative Datenanalyse
 
 
 # Statistische Methoden
