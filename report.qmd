@@ -56,8 +56,9 @@ leukemia_data <- filter(data, Cancer_Type == "Leukemia")
 
 # Statistische Methoden
 
+## Lasse
 
-
+## Levin
 
 # Ergebnisse und Schlussfolgerungen
 
