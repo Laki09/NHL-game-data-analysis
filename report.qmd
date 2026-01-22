@@ -41,16 +41,83 @@ Um eine fokussierte Analyse durchführen zu können, reduzieren wir den Datensat
 Für die Auswahl der relevanten Variablen verwenden wir die Funktion select() aus dem Paket dplyr.
 ```{r}
 #| message: false
-data <- select(data, Patient_ID, Age, Gender, Cancer_Type, Stage, Tumor_Size_cm, Smoking_Status, Alcohol_Consumption, BMI, Comorbidities, Survival_Months, Income_Level)
+data <- select(
+  data, Patient_ID, Age, Gender, Cancer_Type,
+  Stage, Tumor_Size_cm, Smoking_Status,
+  Alcohol_Consumption, BMI,  Comorbidities,
+  Survival_Months, Income_Level)
+```
+
+Jetzt müssen wir die Daten richtig faktorisieren.
+```{r}
+#| echo: false
+# Gender Spalte in ein factor Objekt umwandeln --> Damit kann man besser umgehen
+data <- data |> 
+  mutate(Gender = factor(Gender, levels = c("Male", "Female")))
+# Das gleiche mit Stage machen, durch ordered = TRUE wird die totale Ordnung "I" < "II" < "III" < "IV" eingeführt.
+data <- data |> 
+  mutate(
+    Stage = factor(
+      Stage,
+      levels = c("I", "II", "III", "IV"),
+      ordered = TRUE
+    )
+  )
+
+data <- data |> 
+  mutate(
+    Smoking_Status = factor(
+      Smoking_Status,
+      levels = c("Never", "Former", "Current"),
+      ordered = TRUE
+    )
+  )
+
+data <- data |> 
+  mutate(
+    Alcohol_Consumption = factor(
+      Alcohol_Consumption,
+      levels = c("None", "Moderate", "Heavy"),
+      ordered = TRUE
+    )
+  )
+data <- data |> 
+  mutate(
+    Comorbidities = factor(
+      Comorbidities,
+      levels = c(
+        "None",
+        "Hypertension",
+        "Cardiovascular",
+        "Diabetes",
+        "Multiple"
+      )
+    )
+  )
+data <- data |> 
+  mutate(
+    Income_Level = factor(
+      Income_Level,
+      levels = c("Low", "Medium", "High"),
+      ordered = TRUE
+    )
+  )
+
 ```
 
 Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten Krebsarten. Hierzu erstellen wir separate Teilmengen für Lungenkrebs, Darmkrebs und Leukämie.
+
 ```{r}
 #| message: false
 lung_data <- filter(data, Cancer_Type == "Lung")
 colon_data <- filter(data, Cancer_Type == "Colon")
 leukemia_data <- filter(data, Cancer_Type == "Leukemia") 
+str(lung_data)
+
 ```
+
+
+
 # Explorative Datenanalyse
 
 
