@@ -1,11 +1,6 @@
 ---
-<<<<<<< HEAD
-title: "Krebsdaten Dänemark"
-author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll, Florian Poschner"
-format: pdf
-=======
 title: "Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten"
-author: "Levin Back, Lasse Funkel, Marius Prock, Lars Höll"
+author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
 format: 
   pdf:
     documentclass: scrartcl
@@ -13,7 +8,6 @@ format:
     cite-method: biblatex
     mainfont: "Times New Roman"
 bibliography: referenzen.bib
->>>>>>> lars
 ---
 
 
@@ -31,11 +25,8 @@ Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_canc
 #| message: false
 #| warning: false
 library(quarto)
-<<<<<<< HEAD
 library(ggplot2)
-=======
 library(tidyverse)
->>>>>>> lars
 daten <- read_csv("cancer_data_denmark.csv")
 ```
 
