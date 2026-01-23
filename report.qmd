@@ -65,7 +65,19 @@ Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten
 
 ## Lasse
 
+
+
+
 ## Levin
+```{r}
+#| label: regression-analyse
+#| echo: true
+#| warning: false
+
+
+
+
+```
 
 # Ergebnisse und Schlussfolgerungen
 
