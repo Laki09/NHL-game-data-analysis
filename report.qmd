@@ -39,12 +39,15 @@ str(skater_stats)
 str(player_info)
 data_merged <- skater_stats |>
   left_join(player_info, by = "player_id") |> 
-  select(player_id, primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches)
+  select(player_id, primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches, timeOnIce)
 
 final_data <- data_merged %>%
   filter(primaryPosition != "G") %>%
   # dplyr::select verhindert Konflikte mit anderen Paketen wie MASS
-  mutate(primaryPosition = as.factor(primaryPosition))
+  mutate(primaryPosition = as.factor(primaryPosition),
+         # Gewicht in kg 
+         weight_kg = round(weight * 0.453592, digits = 1)
+         )
 
 str(final_data)
 ```
