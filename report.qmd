@@ -33,24 +33,28 @@ library(dplyr)
 Als ersten Schritt laden wir die Daten in ein geeignetes Format, um eine weiterführende Analyse durchführen zu können.
 ```{r}
 #| message: false
-data <- read_csv("cancer_data_denmark.csv")
+skater_stats <- read_csv("game_skater_stats.csv")
+player_info <- read_csv("player_info.csv")
+str(skater_stats)
+str(player_info)
+data_merged <- skater_stats |>
+  left_join(player_info, by = "player_id") |> 
+  select(player_id, primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches)
+
+final_data <- data_merged %>%
+  filter(primaryPosition != "G") %>%
+  # dplyr::select verhindert Konflikte mit anderen Paketen wie MASS
+  mutate(primaryPosition = as.factor(primaryPosition))
+
+str(final_data)
 ```
 
 # Datenbereinigung
 Um eine fokussierte Analyse durchführen zu können, reduzieren wir den Datensatz zunächst auf die für unsere Fragestellung relevanten Variablen. Spalten wie Region, Diagnosis_Date oder Lymph_Nodes_Examined berücksichtigen wir nicht, da sie für die folgende Analyse keine inhaltliche Bedeutung haben.
-Für die Auswahl der relevanten Variablen verwenden wir die Funktion select() aus dem Paket dplyr.
-```{r}
-#| message: false
-data <- select(data, Patient_ID, Age, Gender, Cancer_Type, Stage, Tumor_Size_cm, Smoking_Status, Alcohol_Consumption, BMI, Comorbidities, Survival_Months, Income_Level)
-```
+
 
 Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten Krebsarten. Hierzu erstellen wir separate Teilmengen für Lungenkrebs, Darmkrebs und Leukämie.
-```{r}
-#| message: false
-lung_data <- filter(data, Cancer_Type == "Lung")
-colon_data <- filter(data, Cancer_Type == "Colon")
-leukemia_data <- filter(data, Cancer_Type == "Leukemia") 
-```
+
 # Explorative Datenanalyse
 
 

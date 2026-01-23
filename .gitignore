@@ -1,9 +1,9 @@
 *
 !.gitignore
-!cancer_data_denmark.csv
+!game_skater_stats.csv
+!player_info.csv
 !README.md
 !report.qmd
 !referenzen.bib
 !poster/**
-!scratchLevin.R
-.Rproj.user
+
