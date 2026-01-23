@@ -1,26 +1,39 @@
-data <- read.csv("cancer_synthetic_10000.csv")
+# daten von lars bekommen
+
 #nötige library laden
 library(ggplot2)
+library(tidyverse)
+library(dplyr)
 
-# quickcheck ob normalverteilungsannahme erfüllt ist
-ggplot(data, aes(x = log(Überlebensmonate), fill = Krebstyp)) +
-  geom_density(color = "black", alpha = 0.8) +
-  facet_wrap(~ Krebstyp) + theme_bw() +
-  labs(title = "Verteilung der Überlebensmonate pro Krebsart",
-       x = "Überlebensmonate", y = "Anzahl Patienten")
-# Varianzhomogenität überprüfen
 
-# (genauer von Marius überprüfen lassen)
 
-# ANOVA: Hängt die Lebenserwartung vom Krebstyp ab?
+# softcheck der annahmen
+
+# hardcheck Varianzhomogenität
+
+# Wenn p > 0.05, ist die Varianz gleich 
+
+#hardcheck Normalverteilung Residuen
+  # modell erstellen
+ 
+  
+  # Shapiro-Wilk Test
+ 
+  # Wenn p > 0.05, Rückstände normalverteilt
+
+
+# alles gut: ANOVA: Hängt die Anzahl der Todesfälle vom Krebstyp ab?
 # Nullhypothese: alle Erwartungswerte sind gleich
 # Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
 
-# 1. Unterscheiden sich die Mittelwerte überhaupt?
+#varianzen ungleich:
+# Welch-ANOVA (robuster)
 
-# 2. Globaler F-Test (Hauptteil der ANOVA)
-  # "Statistik: der Weg zur Datenanalyse", Seite 504-507
 
-# 3. Post-Hoc-Test (Turkey-Test)
+# Post-Hoc-Test (Tukey-Test)
+# Nur nach einer signifikanten aov() sinnvoll
 
-# 5. Visualisierung
+
+# Visualisierung der Unterschiede
+
+

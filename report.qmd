@@ -156,7 +156,7 @@ data <- read.csv("cancer_synthetic_10000.csv")
 #nötige library laden
 library(ggplot2)
 
-# quickcheck ob normalverteilungsannahme erfüllt ist
+# softcheck für die annahmen
 ggplot(data, aes(x = Überlebensmonate, fill = Krebstyp)) +
   geom_histogram(bins = 40, color = "black", alpha = 1) +
   facet_wrap(~ Krebstyp) + theme_minimal() +
