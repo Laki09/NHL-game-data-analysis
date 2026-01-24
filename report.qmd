@@ -62,139 +62,134 @@ Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten
 
 ## Lasse
 
-<<<<<<< HEAD
-Im folgenden werden wir überprüfen, ob die erwartete Überlebensdauer vom Krebstyp abhängt. Dafür führen wir eine _ANalysis Of VAriances_ (ANOVA) durch. Diese Analyse ist schon in R implementiert (`aov()`). Das Prinzip ist das selbe wie bei einem _t-test_ nur das wir jetzt drei (anstelle von 2) verschiedene Stichproben miteinander vergleichen.
-Wir haben also eine Null- und eine Alternativhypothese:
+(evtl. alles umändern, direkt Kruskal Wallis mit Dunn und Welch Anova)
 
-$$
-\begin{aligned}
-&H_0 : \mu_1 = \mu_2 = \mu_3; \; H_1 : \text{Es existieren} i,j: \mu_i \neq \mu_j,
-&\text{wobei: }
-\mu_i = 
-\begin{cases} 
-\mu_1, & \text{wenn Krebstyp = Lungenkrebs} \\
-\mu_2, & \text{wenn Krebstyp = Darmkrebs} \\
-\mu_3, & \text{wenn Krebstyp = Brustkrebs} 
-\end{cases}
-\end{aligned}
-$$
-
-Bevor wir das jedoch machen können, müssen wir zwei 
-Annahmen überprüfen:
-
-1. Die Variablen müssen Normalverteilt sein.
-2. Die Varianzen der Variablen müssen homogen sein.
-
-### Überprüfung der Normalverteilung
 ```{r}
 #| echo: false
-
-data <- read.csv("cancer_synthetic_10000.csv")
-
-#nötige library laden
-library(ggplot2)
-
-# softcheck für die annahmen
-ggplot(data, aes(x = Überlebensmonate, fill = Krebstyp)) +
-  geom_histogram(bins = 40, color = "black", alpha = 1) +
-  facet_wrap(~ Krebstyp) + theme_minimal() +
-  labs(title = "Überlebensmonate",
-       x = "Überlebensmonate", y = "Anzahl Patienten")
-```
-Wir sehen eine rechtsschiefe Glockenkurve, da viele Patienten früh sterben. Für unsere Methode benötigen wir allerdings normalverteilte Variablen. Dies können wir durch logarithmieren korrigieren.
-```{r}
-#| echo: false
-
-  # rechtsschief, korrektur durch log(Überlebensmonate + 1)
-ggplot(data, aes(x = log(Überlebensmonate + 1), fill = Krebstyp)) +
-  geom_histogram(bins = 40, color = "black", alpha = 1) +
-  facet_wrap(~ Krebstyp) + theme_minimal() +
-  labs(title = "Überlebensmonate",
-       x = "log(Überlebensmonate + 1)", y = "Anzahl Patienten")
-```
-Das sieht jetzt deutlich besser aus, und wir müssen lediglich unsere zweite Vorraussetzung überprüfen, die Varianzhomogenität:
-
-
-### Überprüfung der Varianzhomogenität
-```{r}
-#| echo: false
-
-# Varianzhomogenität überprüfen
-
-# (genauer von Marius überprüfen lassen)
-```
-### ANOVA
-
-
-Im allerersten Schritt überprüfen wir jetzt natürlich ob sich die Mittelwerte überhaupt voneinander unterscheiden.
-```{r}
-#| echo: false
-# ANOVA: Hängt die Lebenserwartung vom Krebstyp ab?
-# Nullhypothese: alle Erwartungswerte sind gleich
-# Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
-
-# 1. Unterscheiden sich die Mittelwerte überhaupt?
-# berechne Mittelwerte
-result <- data %>%
-  group_by(Krebstyp) %>%
-  summarise(Totale_Monate = sum(Überlebensmonate, na.rm = TRUE)) %>%
-  arrange(desc(Totale_Monate))
-
-
-# 2. Globaler F-Test (Hauptteil der ANOVA)
-  # "Statistik: der Weg zur Datenanalyse", Seite 504-507
-
-# 3. Post-Hoc-Test (Turkey-Test)
-
-# 5. Visualisierung
-```
-=======
-```{r}
-#| echo: false
-
-#data_final ist platzhalter bis fertige daten von Lars
+#| message: false
 
 # erstmal deskriptive statistik und boxplots von flo
 
+```
 
+Analyse: Einfluss der Position auf die Toranzahl
 
-# hardcheck Varianzhomogenität
-# Levene-Test für Varianzhomogenität
-library(car)
-levene_res <- leveneTest(goals ~ primaryPosition, data = data_final)
-print(levene_res)
-# Wenn p > 0.05, ist die Varianz gleich 
+Um zu prüfen, ob die Spielposition die Anzahl der Tore beeinflusst, führen wir eine einfaktorielle Varianzanalyse (ANOVA) durch.
 
-# Visuelle Prüfung Normalverteilung der Residuen
-par(mfrow=c(1,2))
-plot(model_anova, which=1) # Check auf Linearität & Varianz
-plot(model_anova, which=2) # Q-Q Plot: Check auf Normalverteilung
-par(mfrow=c(1,1))
+Die Methode untersucht, ob die Unterschiede zwischen den Mittelwerten der Positionen statistisch signifikant sind. Dazu vergleicht die ANOVA die Varianz zwischen den Positionen mit der Varianz innerhalb der Gruppen (dem "Rauschen" der einzelnen Spieler).
 
-# bei so großem datensatz anova sehr robust vgl. S.490 oben
+Ein hohes Verhältnis dieser beiden Werte (F-Wert) spricht für einen systematischen Einfluss der Position. In R nutzen wir hierfür die Funktion aov().
+```{r}
+#| echo: false
+#| message: false
 
 # Nullhypothese: alle Erwartungswerte sind gleich
 # Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
 
-model_anova <- aov(goals ~ primaryPosition, data = data_final) # ANOVA durchführen
+model_anova <- aov(goals ~ primaryPosition, data = final_data) # ANOVA durchführen
 summary(model_anova) # Zusammenfassung ergebnisse
+```
 
-# hoffentlich unterschiede :)
+Interpretation der Ergebnisse
 
-#jetzt trotzdem Kruskal Wallis, weil Daten nicht normalverteilt
-kruskal_res <- kruskal.test(goals ~ primaryPosition, data = data_final)
-print(kruskal_res)
+Wenn man nicht genau weiß, was eine ANOVA ausspuckt, sieht das Ergebnis zunächst verwirrend aus. Entscheidend ist jedoch primär der p-Wert (Pr(>F)).
+
+Liegt dieser unter dem Schwellenwert von 0,05, betrachten wir das Ergebnis als statistisch signifikant. In unserem Fall ist der p-Wert mit < 2e-16 extrem klein. Das bedeutet: Die Wahrscheinlichkeit, dass die beobachteten Unterschiede bei der Torausbeute nur durch reinen Zufall entstanden sind, ist nahezu null.
+
+Unsere Theorie, dass die Position einen systematischen und hochsignifikanten Einfluss auf die Anzahl der Tore hat, wird damit klar bestätigt. Zudem unterstreicht der extrem hohe F-Wert (7295), dass die Unterschiede zwischen den Positionen wesentlich stärker ins Gewicht fallen als die individuellen Schwankungen innerhalb der Gruppen.
 
 
-# Post-Hoc-Test (Tukey-Test), was genau unterscheidet sich
+Wir wissen jetzt also, dass ein Unterschied zwischen den Positionen existiert. Die logische Nachfrage ist dementsprechend: Welche Positionen entscheiden sich denn wie voneinander? Dafür führen wir den Tukey-Test durch.
+```{r}
+#| echo: false
+#| message: false
+
+#Post-Hoc-Test (Tukey-Test), was genau unterscheidet sich
 tukey_test <- TukeyHSD(model_anova)
 print(tukey_test)
 
 plot(tukey_test, las = 1) # Plot von tukey
+```
 
-# auswertung von kru-wal mit dunn
-library(FSA)
-dunnTest(goals ~ primaryPosition, data = data_final, method = "bh")
+Interpretation der Post-hoc-Analyse (Tukey-Test)
+
+Die Tabelle zeigt den paarweisen Vergleich der Positionen (D = Defense, C = Center, LW/RW = Wing).
+
+Effektstärke (diff): Die Spalte gibt die Differenz der Mittelwerte an. Verteidiger (D) erzielen im Schnitt ca. 0,12 Tore weniger pro Spiel als Center (C).
+
+Signifikanz (p adj): Fast alle Vergleiche sind hochsignifikant (p<0,05). Eine Ausnahme bildet das Paar LW-C (p≈0,80): Der Unterschied zwischen linken Flügeln und Centern ist statistisch nicht belegbar und vermutlich zufällig.
+
+Präzision (lwr & upr): Diese Werte bilden das 95 %-Konfidenzintervall. Da die Spanne beim Vergleich LW-C die Null einschließt (von -0,002 bis +0,004), bestätigt dies das nicht-signifikante Ergebnis. Bei allen anderen Paaren liegt die Null außerhalb des Intervalls, was die Systematik der Unterschiede unterstreicht.
+
+
+Fertig? Nein. Für eine solche ANOVA, wie wir sie durchgeführt haben müssen zwei Bedingungen erfüllt sein:
+
+1. Normalverteilung der Residuen:
+  Die Fehler des Modells müssen normalverteilt sein.
+
+2. Homogenität der Varianzen:
+  Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
+
+
+Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
+
+```{r}
+#| echo: false
+#| message: false
+
+# Visuelle Prüfung Normalverteilung der Residuen
+# 10^6 zu viel -> sample nehmen
+set.seed(42)
+data_sample <- final_data %>% sample_n(10000) #sample auswählen
+model_sample <- aov(goals ~ primaryPosition, data = data_sample) #model erstellen
+
+plot(model_sample, which = 2) # ergebnis plotten
+
+# bei so großem datensatz anova sehr robust vgl. S.490 oben
+
+```
+
+Tatsächlich ist die Normalverteilungsannahme verletzt. Was wir sehen wollten: Die Datenpunkte liegen ungefähr auf der gepunkteten linie. Stattdessen erkennen wir ganz klar, die Residuen zeigen Abweichungen von der Noramlverteilung ergo: Tore sind nicht normalverteilt. Das liegt daran, dass viele Spieler wenig Tore und sehr wenige Spieler viele Tore schießen. Man kann es leider nicht klar erkennen, aber der Q-Q-Plot zeigt oben rechts drei Zahlen an: 3678, 8572 und 1243. 
+```{r}
+#| echo: false
+data_sample[c(1243, 3678, 8572), ];
+```
+
+Diese drei Zahlen beziehen sich auf (extreme) Ausreißer und lassen sich zurückverfolgen auf: Alex Ovechkin, Filip Forsberg, und Artemi Panarin, absolute Ausnahmespieler. Alex Ovechkin ist hier besonders interessant, denn er hat diese Saison den Rekord für die meisten NHL Tore allerzeiten gebrochen. Schön für ihn, doch leider zerstört er damit unsere Normalverteilungsannahme. (vllt. entfernen)
+
+Der von uns genutzte Datensatz ist extrem groß (ca. 10^6 "Player-Game-Stats"), weswegen wir nur ein sample von 10,000 Spieldaten genutzt haben (falls jemand andere Ausnahmespieler wie Gretzky oder McDavid vermisst). Die Größe des Datensatzes hat aber auch einen sehr großen Vorteil für uns: Nach zentralem Grenzwertsatz konvergieren bei aureichend großen Stichproben die Mittelwerte gegen eine Normalverteilung was die ANOVA robuster macht. Zum absichern führen wir allerdings noch einen Kruskal-Wallis Test durch, da dieser keine Normalverteilungsannahme benötigt.
+
+
+```{r}
+#| echo: false
+#jetzt trotzdem Kruskal Wallis, weil Daten nicht normalverteilt
+kruskal_res <- kruskal.test(goals ~ primaryPosition, data = final_data)
+print(kruskal_res)
+```
+
+Perfekt! Auch dieser Test liefert mit einem p-Wert von 2.2e-16: Es gibt signifikante nicht durch Zufall erklärbare Unterschiede. (noch ausführen vllt. Dunn Test)
+
+
+Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde erneut eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
+Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
+
+```{r}
+#| echo: false
+#| message: false
+
+# hardcheck Varianzhomogenität
+# Levene-Test für Varianzhomogenität
+library(car)
+levene_res <- leveneTest(goals ~ primaryPosition, data = final_data)
+print(levene_res)
+# Wenn p > 0.05, ist die Varianz gleich
+```
+
+
+
+```{r}
+#| echo: false
+#| message: false
 
 # Quellen: 
 # ANOVA Buch Kapitel 13 ab S.529
@@ -207,7 +202,6 @@ dunnTest(goals ~ primaryPosition, data = data_final, method = "bh")
 
 
 
->>>>>>> main
 ## Levin
 
 # Ergebnisse und Schlussfolgerungen
