@@ -7,4 +7,5 @@
 !referenzen.bib
 !poster/**
 
-.Rproj.user
+!scratchLevin.R
+!spieler-basierte-MLR.R
