@@ -37,4 +37,20 @@ summary(mlr_M)
 tidy(mlr_M)
 
 
+# Plots / Analyse
+
+ggplot(final_data, aes(x = shots, y = goals, color = primaryPosition)) +
+  geom_jitter(aplha = 0.1, width = 0.2, height = 0.2) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
+  labs(
+    title = "Wer viel schießt, trifft viel?",
+    subtitle = "Zusammenhang zwischen Torschüssen und Toren nach Position",
+    x = "Anzahl Schüsse pro Spiel",
+    y = "Anzahl Tore pro Spiel",
+    color = "Position"
+  ) +
+  theme_minimal()
+
+
+
 
