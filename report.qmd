@@ -32,30 +32,132 @@ library(dplyr)
 
 Als ersten Schritt laden wir die Daten in ein geeignetes Format, um eine weiterführende Analyse durchführen zu können.
 ```{r}
+#| echo: false
 #| message: false
 skater_stats <- read_csv("game_skater_stats.csv")
 player_info <- read_csv("player_info.csv")
-str(skater_stats)
-str(player_info)
-data_merged <- skater_stats |>
-  left_join(player_info, by = "player_id") |> 
-  select(player_id, primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches)
-
-final_data <- data_merged %>%
-  filter(primaryPosition != "G") %>%
-  # dplyr::select verhindert Konflikte mit anderen Paketen wie MASS
-  mutate(primaryPosition = as.factor(primaryPosition))
-
-str(final_data)
 ```
 
 # Datenbereinigung
-Um eine fokussierte Analyse durchführen zu können, reduzieren wir den Datensatz zunächst auf die für unsere Fragestellung relevanten Variablen. Spalten wie Region, Diagnosis_Date oder Lymph_Nodes_Examined berücksichtigen wir nicht, da sie für die folgende Analyse keine inhaltliche Bedeutung haben.
 
+Anschließend müssen die Daten noch korrekt bereinigt werden, um später eine erleichterte Datenanalyse zu ermöglichen. Dazu selektieren wir die Spalten "player_id", "primaryPosition", "goals", "shots", "hits", "height_cm", "timeOnIce", "weight" und "shootsCatches". Weiter löschen wir die Daten für die Goalkeeper, da diese offensichtlich keine Tore schießen und die Daten dadurch nur verzerren würden.
+```{r}
+#| echo: false
+#| message: false
+data_merged <- skater_stats |>
+  left_join(player_info, by = "player_id") |> 
+  select(player_id, primaryPosition, goals, shots, hits, height_cm, timeOnIce, weight, shootsCatches)
 
-Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten Krebsarten. Hierzu erstellen wir separate Teilmengen für Lungenkrebs, Darmkrebs und Leukämie.
+final_data <- data_merged %>%
+  filter(primaryPosition != "G") %>%
+  mutate(primaryPosition = as.factor(primaryPosition),
+         # Gewicht in kg 
+         weight_kg = round(weight * 0.453592, digits = 1)
+  ) %>%
+  drop_na()
+
+```
+
+Da nun jeder Spieler noch für jedes Spiel einen eigenen Eintrag besitzt führen wir diese Zeilen pro Spieler zusammen. Dazu berechnen wir für jede Spalte den empirischen Mittelwert für diesen Spieler.
+
+```{r}
+#| echo: false
+#| message: false
+# von Levin geschrieben
+player_stats <- final_data %>%
+  group_by(player_id, primaryPosition) %>%
+  summarise(
+    games_played = n(), # Wie oft gespielt?
+    avg_goals = mean(goals),
+    avg_shots = mean(shots),
+    avg_hits = mean(hits),
+    avg_timeOnIce = mean(timeOnIce),
+    weight_kg = mean(weight_kg) # sollte unverändert bleiben
+    # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+  ) %>%
+  
+  ungroup() %>%
+  filter(games_played >= 15) # mindest Anzahl an Spielen
+
+```
+
+Der finale Datensatz sieht nun wie folgt aus:
+```{r}
+  str(player_stats)
+```
 
 # Explorative Datenanalyse
+Um uns einen groben Überblick über die Daten zu verschaffen wollen wir nun ein paar Zusammenhänge plotten, um zu schauen, ob Daten richtig importiert worden sind.
+
+```{r}
+#| echo: false
+#| message: false
+library(patchwork) # um die plots besser anzuordnen
+
+
+p0 <- ggplot(player_stats, aes(x = avg_timeOnIce, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Spielzeit",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der Spielzeit auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p1 <- ggplot(player_stats, aes(x = weight_kg, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Gewicht des Spielers",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss des Spielergewichts auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Anzahl an 'Checks' pro Spiel",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der 'Check'-Anzahl auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p3 <- ggplot(player_stats, aes(x = games_played, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Anzahl der gespielten Spiele",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der gespielten Spiele auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+(p3 | p1) /
+(p2 | p0)
+```
+
+Das sieht schon mal gut aus. Es macht durchaus Sinn, dass je mehr Spiele ein Spieler gespielt hat, desto mehr Tore hat dieser im Durchschnitt gemacht. Es macht ergibt auch Sinn, dass die dunkelgrau hinterlegten Konfidenzintervalle bei dem Plot "Einfluss des Spielergewichts auf die Torquote" zu den Rändern hin größer werden. Das liegt daran, dass man dort weniger Daten hat, da weniger Spieler in den extremen liegen und es dadurch zu mehr schwankungen kommen kann.
+
+Interessant wäre es auf jeden Fall auch den Einfluss der Spielzeit auf die Torquote genauer zu analysieren. Denn der hier geplottete Graph zeigt nach einem peak bei ungefähr 900 sekunden, einen klaren Abfall der Torquote.
+
 
 
 # Statistische Methoden
@@ -72,4 +174,3 @@ Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten
 
 ::: {#refs}
 :::
-
