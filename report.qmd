@@ -62,6 +62,64 @@ Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten
 
 ## Lasse
 
+```{r}
+#| echo: false
+
+#data_final ist platzhalter bis fertige daten von Lars
+
+# erstmal deskriptive statistik und boxplots von flo
+
+
+
+# hardcheck Varianzhomogenität
+# Levene-Test für Varianzhomogenität
+library(car)
+levene_res <- leveneTest(goals ~ primaryPosition, data = data_final)
+print(levene_res)
+# Wenn p > 0.05, ist die Varianz gleich 
+
+# Visuelle Prüfung Normalverteilung der Residuen
+par(mfrow=c(1,2))
+plot(model_anova, which=1) # Check auf Linearität & Varianz
+plot(model_anova, which=2) # Q-Q Plot: Check auf Normalverteilung
+par(mfrow=c(1,1))
+
+# bei so großem datensatz anova sehr robust vgl. S.490 oben
+
+# Nullhypothese: alle Erwartungswerte sind gleich
+# Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
+
+model_anova <- aov(goals ~ primaryPosition, data = data_final) # ANOVA durchführen
+summary(model_anova) # Zusammenfassung ergebnisse
+
+# hoffentlich unterschiede :)
+
+#jetzt trotzdem Kruskal Wallis, weil Daten nicht normalverteilt
+kruskal_res <- kruskal.test(goals ~ primaryPosition, data = data_final)
+print(kruskal_res)
+
+
+# Post-Hoc-Test (Tukey-Test), was genau unterscheidet sich
+tukey_test <- TukeyHSD(model_anova)
+print(tukey_test)
+
+plot(tukey_test, las = 1) # Plot von tukey
+
+# auswertung von kru-wal mit dunn
+library(FSA)
+dunnTest(goals ~ primaryPosition, data = data_final, method = "bh")
+
+# Quellen: 
+# ANOVA Buch Kapitel 13 ab S.529
+# "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
+
+# Tukey Verweis bei Seite 549
+
+# Visualisierung der Unterschiede
+```
+
+
+
 ## Levin
 
 # Ergebnisse und Schlussfolgerungen
