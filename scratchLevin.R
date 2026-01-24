@@ -3,7 +3,6 @@
 library(tidyverse)
 library(broom) #Tabellen
 library(ggplot2)
-# library(ggfortify) #Optional für Plots
 
 #Daten laden, für Tests im Skript
 # Qurato copy & paste
@@ -91,7 +90,7 @@ library(knitr)
 
 tidy(mlr_M) %>%
   select(term, estimate, p.value) %>%
-  mutate(across(where(is.numeric), \(x) round(x,4))) %>% # Gerundet
+  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
   kable(caption = "Ergebnisse der Regressionsanalyse")
 
 
