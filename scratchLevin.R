@@ -39,6 +39,7 @@ tidy(mlr_M)
 
 # Plots / Analyse
 
+# Scatter-Plot
 ggplot(final_data, aes(x = shots, y = goals, color = primaryPosition)) +
   geom_jitter(aplha = 0.1, width = 0.2, height = 0.2) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
@@ -50,6 +51,48 @@ ggplot(final_data, aes(x = shots, y = goals, color = primaryPosition)) +
     color = "Position"
   ) +
   theme_minimal()
+
+# Alternative zum SCATTERPLOT: Boxplot - besser?
+# Frage: Unterscheidet sich das Schussverhalten je nach Torerfolg?
+
+ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
+  geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
+  labs(
+    title = "Zusammenhang Anzahl Schüsse und erziehlten Toren",
+    subtitle = "Anzahl der Schüsse pro Spiel, gruppiert nach erzielten Toren",
+    x = "Erzielte Tore im Spiel",
+    y = "Abgegebene Schüsse"
+  ) +
+  theme_minimal()
+
+
+# Coefficient Plot für Abschnitt 4
+tidy(mlr_M, conf.int = TRUE) %>%
+  filter(term != "Intercept") %>%
+  ggplot(aes(x= estimate, y = reorder(term, estimate))) +
+  # 0 rausnehmen
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
+  #Fehlerbalken, Konfidenz
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray50") +
+  #Schätzwerte als Punkte
+  geom_point(size = 3, color = "darkblue") +
+  labs(
+    title = "Was treibt den Torerfolg?",
+    subtitle = "Einflussfaktoren aus der Multiplen Regression (Rechts = Positiv, Links = Negativ)",
+    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
+    y = ""
+    ) +
+  theme_minimal()
+
+
+
+# Für den Quarto Bericht
+library(knitr)
+
+tidy(mlr_M) %>%
+  select(term, estimate, p.value) %>%
+  mutate(across(where(is.numeric), \(x) round(x,4))) %>% # Gerundet
+  kable(caption = "Ergebnisse der Regressionsanalyse")
 
 
 
