@@ -51,3 +51,36 @@ summary(mlr_M2)
 tidy(mlr_M2) 
 
 
+# Plots
+
+# Kein Boxplot, da floats und keine ints
+
+ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosition)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Spieler-Analyse",
+    subtitle = "Durchschnittswert pro Spiel", # jeder Spieler = 1 Punkt
+    x = "Durchschnittliche Schüsse pro Spiel",
+    y = "Durchschnittliche Tore pro Spiel"
+  ) +
+  theme_minimal()
+
+
+# Koeffizientenplot "Analog" zum 1. Modell
+
+tidy(mlr_M2, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
+  geom_point(size = 3, color = "darkgreen") + 
+  geom_errorbarh(height = 0.2, color = "gray50") +
+  labs(
+    title = "Was macht einen Spieler über die Saison erfolgreich?",
+    subtitle = "Einflussfaktoren auf den Durchschnitts-Torerfolg",
+    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
+    y = ""
+  ) +
+  theme_minimal()
+
+
