@@ -9,10 +9,6 @@ format:
     mainfont: "Times New Roman"
 bibliography: referenzen.bib
 ---
-hallo ich bin der florian 
-ich kann plots programmieren wie kein anderer#
-nice schwanz
-
 
 
 # Einleitung
@@ -28,6 +24,7 @@ library(quarto)
 library(ggplot2)
 library(tidyverse)
 library(dplyr)
+library(reshape2)
 ```
 
 
@@ -59,6 +56,57 @@ Im nächsten Schritt filtern wir den bereinigten Datensatz nach den betrachteten
 
 # Explorative Datenanalyse
 
+```{r}
+nhl_corr <- final_data %>%
+  select(primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches)
+
+# Kategoriale Variablen kodieren
+nhl_corr_num <- nhl_corr %>%
+  mutate(
+    primaryPosition = as.numeric(as.factor(primaryPosition)), # für Spearman
+    shootsCatches   = as.numeric(as.factor(shootsCatches))  # für Spearman
+  )
+
+
+# Funktion: Heatmap mit ggplot2
+plot_heatmap <- function(cor_matrix, title = "Heatmap") {
+  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
+  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = round(value, 2)), size = 3) +
+    scale_fill_gradient2(
+      low = "blue", mid = "white", high = "red",
+      midpoint = 0, limit = c(-1,1),
+      name = "Correlation"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
+      axis.title.x = element_blank(),
+      axis.title.y = element_blank()
+    ) +
+    ggtitle(title)
+}
+
+# Spearman-Korrelation für alle Spieler (inkl. Position)
+cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
+plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
+
+# Pearson-Korrelation pro Position (nur numerische Variablen)
+numeric_vars <- c("goals", "shots", "hits", "height_cm", "weight")
+positions <- unique(final_data$primaryPosition)  # Faktor oder Charakter
+
+for(pos in positions) {
+  nhl_sub <- final_data %>% filter(primaryPosition == pos)
+  
+  cor_pearson <- cor(nhl_sub %>% select(all_of(numeric_vars)),
+                     method = "pearson",
+                     use = "complete.obs")
+  
+  print(plot_heatmap(cor_pearson, title = paste("Pearson Heatmap –", pos)))
+}
+
+```
 
 # Statistische Methoden
 
