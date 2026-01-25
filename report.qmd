@@ -76,7 +76,7 @@ player_stats <- final_data %>%
     avg_goals = mean(goals),
     avg_shots = mean(shots),
     avg_hits = mean(hits),
-    avg_timeOnIce = mean(timeOnIce),
+    avg_timeOnIce_min = mean(timeOnIce) / 60,
     weight_kg = mean(weight_kg) # sollte unverändert bleiben
     # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
   ) %>%
@@ -100,7 +100,7 @@ Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhä
 library(patchwork) # um die plots besser anzuordnen
 
 
-p0 <- ggplot(player_stats, aes(x = avg_timeOnIce, y = avg_goals)) + 
+p0 <- ggplot(player_stats, aes(x = avg_timeOnIce_min, y = avg_goals)) + 
   geom_smooth() + 
   labs(
     x = "Durchschnittliche Spielzeit",
@@ -175,7 +175,7 @@ Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit u
 #| warning: false
 
 # Regression 1
-mlr_M <- lm(goals ~ timeOnIce_min + shots + hits + primaryPosition + weight_kg, data = final_data)
+mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
 
 summary(mlr_M)
 tidy(mlr_M)
