@@ -20,7 +20,8 @@ final_data <- data_merged %>%
   # dplyr::select verhindert Konflikte mit anderen Paketen wie MASS
   mutate(primaryPosition = as.factor(primaryPosition),
          # Gewicht in kg 
-         weight_kg = round(weight * 0.453592, digits = 1)
+         weight_kg = round(weight * 0.453592, digits = 1),
+         timeOnIce_min = timeOnIce / 60
   )
 
 str(final_data)
@@ -29,7 +30,7 @@ str(final_data)
 
 # Lineare Regression
 
-mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
+mlr_M <- lm(goals ~ timeOnIce_min + shots + hits + primaryPosition + weight_kg, data = final_data)
 
 summary(mlr_M)
 
@@ -40,7 +41,7 @@ tidy(mlr_M)
 
 # Scatter-Plot
 ggplot(final_data, aes(x = shots, y = goals, color = primaryPosition)) +
-  geom_jitter(aplha = 0.1, width = 0.2, height = 0.2) +
+  geom_jitter(alpha = 0.1, width = 0.2, height = 0.2) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 1) +
   labs(
     title = "Wer viel schießt, trifft viel?",
@@ -57,7 +58,7 @@ ggplot(final_data, aes(x = shots, y = goals, color = primaryPosition)) +
 ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
   geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
   labs(
-    title = "Zusammenhang Anzahl Schüsse und erziehlten Toren",
+    title = "Zusammenhang Anzahl Schüsse und erzielten Toren",
     subtitle = "Anzahl der Schüsse pro Spiel, gruppiert nach erzielten Toren",
     x = "Erzielte Tore im Spiel",
     y = "Abgegebene Schüsse"
@@ -67,7 +68,7 @@ ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))
 
 # Coefficient Plot für Abschnitt 4
 tidy(mlr_M, conf.int = TRUE) %>%
-  filter(term != "Intercept") %>%
+  filter(term != "(Intercept)") %>%
   ggplot(aes(x= estimate, y = reorder(term, estimate))) +
   # 0 rausnehmen
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") +

@@ -32,7 +32,7 @@ player_stats <- final_data %>%
     avg_goals = mean(goals),
     avg_shots = mean(shots),
     avg_hits = mean(hits),
-    avg_timeOnIce = mean(timeOnIce),
+    avg_timeOnIce_min = mean(timeOnIce) / 60,
     weight_kg = mean(weight_kg) # sollte unverändert bleiben
   ) %>%
   
@@ -44,7 +44,7 @@ str(player_stats)
 
 # MLR-Modell
 
-mlr_M2 <- lm(avg_goals ~ avg_timeOnIce + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
+mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
 
 summary(mlr_M2)
 
@@ -83,4 +83,13 @@ tidy(mlr_M2, conf.int = TRUE) %>%
   ) +
   theme_minimal()
 
+
+
+# Für den Quarto Bericht
+library(knitr)
+
+tidy(mlr_M2) %>%
+  select(term, estimate, p.value) %>%
+  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
+  kable(caption = "Ergebnisse der Regressionsanalyse")
 
