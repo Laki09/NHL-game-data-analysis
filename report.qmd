@@ -77,7 +77,7 @@ plot_heatmap <- function(cor_matrix, title = "Heatmap") {
     scale_fill_gradient2(
       low = "blue", mid = "white", high = "red",
       midpoint = 0, limit = c(-1,1),
-      name = "Correlation"
+      name = "Korrelation"
     ) +
     theme_minimal() +
     theme(
@@ -94,17 +94,59 @@ plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
 
 # Pearson-Korrelation pro Position (nur numerische Variablen)
 numeric_vars <- c("goals", "shots", "hits", "height_cm", "weight")
-positions <- unique(final_data$primaryPosition)  # Faktor oder Charakter
 
-for(pos in positions) {
-  nhl_sub <- final_data %>% filter(primaryPosition == pos)
-  
-  cor_pearson <- cor(nhl_sub %>% select(all_of(numeric_vars)),
-                     method = "pearson",
-                     use = "complete.obs")
-  
-  print(plot_heatmap(cor_pearson, title = paste("Pearson Heatmap –", pos)))
-}
+pearson_long <- final_data %>%
+  select(primaryPosition, all_of(numeric_vars)) %>%
+  group_by(primaryPosition) %>%
+  group_modify(~ {
+    cor_mat <- cor(.x,
+      method = "pearson",
+      use = "complete.obs"
+    )
+    melt(cor_mat)
+  }) %>%
+  ungroup()
+
+# Facet-Heatmap plotten
+ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(value, 2)), size = 3) +
+  scale_fill_gradient2(
+    low = "blue", mid = "white", high = "red",
+    midpoint = 0, limit = c(-1, 1),
+    name = "Korrelation"
+  ) +
+  facet_wrap(~ primaryPosition) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank()
+  ) +
+  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+
+```
+
+Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+
+Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+
+Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+
+```{r}
+
+#Boxplot Tore nach Position für Lasse ;)
+final_data %>%
+  filter(primaryPosition != "G") %>%
+  ggplot(aes(x = primaryPosition, y = goals)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  geom_jitter(width = 0.15, alpha = 0.3) +
+  labs(
+    title = "Verteilung der Tore nach Position",
+    x = "Position",
+    y = "Tore"
+  ) +
+  theme_minimal()
 
 ```
 
