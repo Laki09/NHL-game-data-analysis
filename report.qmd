@@ -11,8 +11,6 @@ bibliography: referenzen.bib
 ---
 
 
-
-
 # Einleitung
 In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
 Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
@@ -26,11 +24,14 @@ library(quarto)
 library(ggplot2)
 library(tidyverse)
 library(dplyr)
+library(reshape2)
+library(broom)
+library(knitr)
 ```
 
 
 
-Als ersten Schritt laden wir die Daten in ein geeignetes Format, um eine weiterführende Analyse durchführen zu können.
+Als ersten Schritt laden wir die Rohdaten in ein geeignetes Format, um eine weiterführende Analyse zu ermöglichen. Hierzu importieren wir sowohl die spielbezogenen Statistiken der Skater als auch die zugehörigen Spielerinformationen.
 ```{r}
 #| echo: false
 #| message: false
@@ -40,6 +41,22 @@ player_info <- read_csv("player_info.csv")
 
 # Datenbereinigung
 
+<<<<<<< HEAD
+Im nächsten Schritt erfolgt die Bereinigung der Daten, um eine konsistente und gut analysierbare Datengrundlage zu schaffen. Zunächst wählen wir ausschließlich die für die Analyse relevanten Variablen aus. Dazu zählen unter anderem die Spielerposition, offensive Kennzahlen wie Tore und Schüsse, physische Merkmale sowie die durchschnittliche Eiszeit.
+
+Da Torhüter naturgemäß kaum zur Torerzielung beitragen, entfernen wir alle Spieler mit der Position „Goalkeeper“ aus dem Datensatz, um Verzerrungen in der Analyse zu vermeiden. Zusätzlich rechnen wir das Spielergewicht von Pfund in Kilogramm um.
+```{r}
+#| echo: false
+#| message: false
+data_merged <- skater_stats |>
+  left_join(player_info, by = "player_id") |> 
+  select(player_id, primaryPosition, goals, shots, hits, height_cm, timeOnIce, weight, shootsCatches)
+
+final_data <- data_merged %>%
+  filter(primaryPosition != "G") %>%
+  mutate(primaryPosition = as.numeric(as.factor(primaryPosition)),
+         shootsCatches   = as.numeric(as.factor(shootsCatches)),
+=======
 Anschließend müssen die Daten noch korrekt bereinigt werden, um später eine erleichterte Datenanalyse zu ermöglichen. Dazu selektieren wir die Spalten "player_id", "primaryPosition", "goals", "shots", "hits", "height_cm", "timeOnIce", "weight" und "shootsCatches". Weiter löschen wir die Daten für die Goalkeeper, da diese offensichtlich keine Tore schießen und die Daten dadurch nur verzerren würden.
 ```{r}
 #| echo: false
@@ -51,6 +68,7 @@ data_merged <- skater_stats |>
 final_data <- data_merged %>%
   filter(primaryPosition != "G") %>%
   mutate(primaryPosition = as.factor(primaryPosition),
+>>>>>>> lasse
          # Gewicht in kg 
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
@@ -58,7 +76,12 @@ final_data <- data_merged %>%
 
 ```
 
+<<<<<<< HEAD
+Da im aktuellen Datensatz jeder Spieler für jedes absolvierte Spiel einen eigenen Eintrag besitzt, werden die Daten im nächsten Schritt auf Spielerebene aggregiert. Hierzu berechnen wir für jeden Spieler den empirischen Mittelwert der relevanten Variablen über alle gespielten Partien hinweg.
+Zusätzlich ermitteln wir die Anzahl der absolvierten Spiele pro Spieler. Um statistisch belastbare Aussagen treffen zu können, berücksichtigen wir nur Spieler, die mindestens 15 Spiele absolviert haben.
+=======
 Da nun jeder Spieler noch für jedes Spiel einen eigenen Eintrag besitzt führen wir diese Zeilen pro Spieler zusammen. Dazu berechnen wir für jede Spalte den empirischen Mittelwert für diesen Spieler.
+>>>>>>> lasse
 
 ```{r}
 #| echo: false
@@ -71,9 +94,16 @@ player_stats <- final_data %>%
     avg_goals = mean(goals),
     avg_shots = mean(shots),
     avg_hits = mean(hits),
+<<<<<<< HEAD
+    avg_timeOnIce_min = mean(timeOnIce) / 60,
+    weight_kg = mean(weight_kg), # sollte unverändert bleiben
+    # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+    height_cm = mean(height_cm)
+=======
     avg_timeOnIce = mean(timeOnIce),
     weight_kg = mean(weight_kg) # sollte unverändert bleiben
     # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+>>>>>>> lasse
   ) %>%
   
   ungroup() %>%
@@ -81,12 +111,19 @@ player_stats <- final_data %>%
 
 ```
 
+<<<<<<< HEAD
+Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
+=======
 Der finale Datensatz sieht nun wie folgt aus:
+>>>>>>> lasse
 ```{r}
   str(player_stats)
 ```
 
 # Explorative Datenanalyse
+<<<<<<< HEAD
+Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhänge zu identifizieren, visualisieren wir im Folgenden mehrere Variablenpaare. Diese explorative Analyse dient sowohl der Plausibilitätsprüfung der Daten als auch der Identifikation potenziell interessanter Effekte für weiterführende Analysen.
+=======
 Um uns einen groben Überblick über die Daten zu verschaffen wollen wir nun ein paar Zusammenhänge plotten, um zu schauen, ob Daten richtig importiert worden sind.
 
 ```{r}
@@ -161,12 +198,167 @@ Interessant wäre es auf jeden Fall auch den Einfluss der Spielzeit auf die Torq
 
 
 
+>>>>>>> lasse
 
+```{r}
+#| echo: false
+#| message: false
+library(patchwork) # um die plots besser anzuordnen
+
+
+p0 <- ggplot(player_stats, aes(x = avg_timeOnIce_min, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Spielzeit",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der Spielzeit auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p1 <- ggplot(player_stats, aes(x = weight_kg, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Gewicht des Spielers",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss des Spielergewichts auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Anzahl an 'Checks' pro Spiel",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der 'Check'-Anzahl auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p3 <- ggplot(player_stats, aes(x = games_played, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Anzahl der gespielten Spiele",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der gespielten Spiele auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+(p3 | p1) /
+(p2 | p0)
+```
+Die dargestellten Zusammenhänge erscheinen insgesamt plausibel. So zeigt sich beispielsweise, dass Spieler mit einer höheren Anzahl an absolvierten Spielen im Durchschnitt mehr Tore erzielen, was intuitiv nachvollziehbar ist.
+
+Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Spielergewichts an den Rändern deutlich breiter werden. Dies ist darauf zurückzuführen, dass in diesen Extrembereichen weniger Beobachtungen vorliegen, was zu einer höheren Unsicherheit der Schätzung führt.
+
+Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
+
+
+```{r}
+#| echo: false
+#| warninig: false
+# Kategoriale Variablen kodieren
+
+nhl_corr_num <- player_stats
+
+
+# Funktion: Heatmap mit ggplot2
+plot_heatmap <- function(cor_matrix, title = "Heatmap") {
+  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
+  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = round(value, 2)), size = 3) +
+    scale_fill_gradient2(
+      low = "blue", mid = "white", high = "red",
+      midpoint = 0, limit = c(-1,1),
+      name = "Korrelation"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
+      axis.title.x = element_blank(),
+      axis.title.y = element_blank()
+    ) +
+    ggtitle(title)
+}
+
+# Spearman-Korrelation für alle Spieler (inkl. Position)
+cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
+plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
+
+# Pearson-Korrelation pro Position (nur numerische Variablen)
+numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
+
+pearson_long <- player_stats %>%
+  select(primaryPosition, all_of(numeric_vars)) %>%
+  group_by(primaryPosition) %>%
+  group_modify(~ {
+    cor_mat <- cor(.x,
+      method = "pearson",
+      use = "complete.obs"
+    )
+    melt(cor_mat)
+  }) %>%
+  ungroup()
+
+# Facet-Heatmap plotten
+ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(value, 2)), size = 3) +
+  scale_fill_gradient2(
+    low = "blue", mid = "white", high = "red",
+    midpoint = 0, limit = c(-1, 1),
+    name = "Korrelation"
+  ) +
+  facet_wrap(~ primaryPosition) +
+  theme_minimal() +
+  theme(
+    base_size = 5,
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank()
+  ) +
+  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+
+```
+
+Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+
+Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+
+Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+
+```{r}
+
+#Boxplot Tore nach Position für Lasse ;)
+final_data %>%
+  filter(primaryPosition != "G") %>%
+  ggplot(aes(x = primaryPosition, y = goals)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  geom_jitter(width = 0.15, alpha = 0.3) +
+  labs(
+    title = "Verteilung der Tore nach Position",
+    x = "Position",
+    y = "Tore"
+  ) +
+  theme_minimal()
+
+```
 
 # Statistische Methoden
 
 ## Lasse
 
+<<<<<<< HEAD
 ```{r}
 #| echo: false
 #| message: false
@@ -285,9 +477,105 @@ Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich di
 
 # Visualisierung der Unterschiede
 ```
+=======
+>>>>>>> 9de3ca79f2e49b01dbd0d17b46bf810e33a6f144
 
 
 ## Levin
+
+
+```{r}
+#| label: regression-analyse
+#| echo: false
+#| message: false
+#| warning: false
+
+# Regression 1
+mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
+
+summary(mlr_M)
+tidy(mlr_M)
+
+# Boxplot
+ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
+  geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
+  labs(
+    title = "Zusammenhang Anzahl Schüsse und erzielten Toren",
+    subtitle = "Anzahl der Schüsse pro Spiel, gruppiert nach erzielten Toren",
+    x = "Erzielte Tore im Spiel",
+    y = "Abgegebene Schüsse"
+  ) +
+  theme_minimal()
+
+# Coefficient Plot (für Abschnitt 4)
+tidy(mlr_M, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  ggplot(aes(x= estimate, y = reorder(term, estimate))) +
+  # 0 rausnehmen
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
+  #Fehlerbalken, Konfidenz
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray50") +
+  #Schätzwerte als Punkte
+  geom_point(size = 3, color = "darkblue") +
+  labs(
+    title = "Was treibt den Torerfolg?",
+    subtitle = "Einflussfaktoren aus der Multiplen Regression (Rechts = Positiv, Links = Negativ)",
+    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
+    y = ""
+    ) +
+  theme_minimal()
+
+# Für den Quarto Bericht - Ausgabe vergleiche mit summary und tidy
+tidy(mlr_M) %>%
+  select(term, estimate, p.value) %>%
+  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
+  kable(caption = "Ergebnisse der Regressionsanalyse")
+
+# Regression 2
+mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
+
+summary(mlr_M2)
+tidy(mlr_M2) 
+
+# Scatterplot, da floats verwendet kein Boxplot
+ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosition)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Spieler-Analyse",
+    subtitle = "Durchschnittswert pro Spiel", # jeder Spieler = 1 Punkt
+    x = "Durchschnittliche Schüsse pro Spiel",
+    y = "Durchschnittliche Tore pro Spiel"
+  ) +
+  theme_minimal()
+
+
+# Koeffizientenplot "Analog" zum 1. Modell
+tidy(mlr_M2, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
+  geom_point(size = 3, color = "darkgreen") + 
+  geom_errorbarh(height = 0.2, color = "gray50") +
+  labs(
+    title = "Was macht einen Spieler über die Saison erfolgreich?",
+    subtitle = "Einflussfaktoren auf den Durchschnitts-Torerfolg",
+    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
+    y = ""
+  ) +
+  theme_minimal()
+
+# Für den Quarto Bericht
+tidy(mlr_M2) %>%
+  select(term, estimate, p.value) %>%
+  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
+  kable(caption = "Ergebnisse der Regressionsanalyse")
+
+
+```
+
+
+
 
 # Ergebnisse und Schlussfolgerungen
 
@@ -297,4 +585,3 @@ Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich di
 
 ::: {#refs}
 :::
-
