@@ -53,7 +53,8 @@ data_merged <- skater_stats |>
 
 final_data <- data_merged %>%
   filter(primaryPosition != "G") %>%
-  mutate(primaryPosition = as.factor(primaryPosition),
+  mutate(primaryPosition = as.numeric(as.factor(primaryPosition)),
+         shootsCatches   = as.numeric(as.factor(shootsCatches)),
          # Gewicht in kg 
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
@@ -76,8 +77,9 @@ player_stats <- final_data %>%
     avg_shots = mean(shots),
     avg_hits = mean(hits),
     avg_timeOnIce_min = mean(timeOnIce) / 60,
-    weight_kg = mean(weight_kg) # sollte unverändert bleiben
+    weight_kg = mean(weight_kg), # sollte unverändert bleiben
     # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+    height_cm = mean(height_cm)
   ) %>%
   
   ungroup() %>%
@@ -157,15 +159,11 @@ Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit u
 
 
 ```{r}
-nhl_corr <- final_data %>%
-  select(primaryPosition, goals, shots, hits, height_cm, weight, shootsCatches)
-
+#| echo: false
+#| warninig: false
 # Kategoriale Variablen kodieren
-nhl_corr_num <- nhl_corr %>%
-  mutate(
-    primaryPosition = as.numeric(as.factor(primaryPosition)), # für Spearman
-    shootsCatches   = as.numeric(as.factor(shootsCatches))  # für Spearman
-  )
+
+nhl_corr_num <- player_stats
 
 
 # Funktion: Heatmap mit ggplot2
@@ -193,9 +191,9 @@ cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
 plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
 
 # Pearson-Korrelation pro Position (nur numerische Variablen)
-numeric_vars <- c("goals", "shots", "hits", "height_cm", "weight")
+numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
 
-pearson_long <- final_data %>%
+pearson_long <- player_stats %>%
   select(primaryPosition, all_of(numeric_vars)) %>%
   group_by(primaryPosition) %>%
   group_modify(~ {
@@ -219,6 +217,7 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   facet_wrap(~ primaryPosition) +
   theme_minimal() +
   theme(
+    base_size = 5,
     axis.text.x = element_text(angle = 45, hjust = 1),
     axis.title.x = element_blank(),
     axis.title.y = element_blank()
