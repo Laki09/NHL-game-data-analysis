@@ -41,6 +41,7 @@ player_info <- read_csv("player_info.csv")
 
 # Datenbereinigung
 
+<<<<<<< HEAD
 Im nächsten Schritt erfolgt die Bereinigung der Daten, um eine konsistente und gut analysierbare Datengrundlage zu schaffen. Zunächst wählen wir ausschließlich die für die Analyse relevanten Variablen aus. Dazu zählen unter anderem die Spielerposition, offensive Kennzahlen wie Tore und Schüsse, physische Merkmale sowie die durchschnittliche Eiszeit.
 
 Da Torhüter naturgemäß kaum zur Torerzielung beitragen, entfernen wir alle Spieler mit der Position „Goalkeeper“ aus dem Datensatz, um Verzerrungen in der Analyse zu vermeiden. Zusätzlich rechnen wir das Spielergewicht von Pfund in Kilogramm um.
@@ -55,6 +56,19 @@ final_data <- data_merged %>%
   filter(primaryPosition != "G") %>%
   mutate(primaryPosition = as.numeric(as.factor(primaryPosition)),
          shootsCatches   = as.numeric(as.factor(shootsCatches)),
+=======
+Anschließend müssen die Daten noch korrekt bereinigt werden, um später eine erleichterte Datenanalyse zu ermöglichen. Dazu selektieren wir die Spalten "player_id", "primaryPosition", "goals", "shots", "hits", "height_cm", "timeOnIce", "weight" und "shootsCatches". Weiter löschen wir die Daten für die Goalkeeper, da diese offensichtlich keine Tore schießen und die Daten dadurch nur verzerren würden.
+```{r}
+#| echo: false
+#| message: false
+data_merged <- skater_stats |>
+  left_join(player_info, by = "player_id") |> 
+  select(player_id, primaryPosition, goals, shots, hits, height_cm, timeOnIce, weight, shootsCatches)
+
+final_data <- data_merged %>%
+  filter(primaryPosition != "G") %>%
+  mutate(primaryPosition = as.factor(primaryPosition),
+>>>>>>> lasse
          # Gewicht in kg 
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
@@ -62,8 +76,12 @@ final_data <- data_merged %>%
 
 ```
 
+<<<<<<< HEAD
 Da im aktuellen Datensatz jeder Spieler für jedes absolvierte Spiel einen eigenen Eintrag besitzt, werden die Daten im nächsten Schritt auf Spielerebene aggregiert. Hierzu berechnen wir für jeden Spieler den empirischen Mittelwert der relevanten Variablen über alle gespielten Partien hinweg.
 Zusätzlich ermitteln wir die Anzahl der absolvierten Spiele pro Spieler. Um statistisch belastbare Aussagen treffen zu können, berücksichtigen wir nur Spieler, die mindestens 15 Spiele absolviert haben.
+=======
+Da nun jeder Spieler noch für jedes Spiel einen eigenen Eintrag besitzt führen wir diese Zeilen pro Spieler zusammen. Dazu berechnen wir für jede Spalte den empirischen Mittelwert für diesen Spieler.
+>>>>>>> lasse
 
 ```{r}
 #| echo: false
@@ -76,10 +94,16 @@ player_stats <- final_data %>%
     avg_goals = mean(goals),
     avg_shots = mean(shots),
     avg_hits = mean(hits),
+<<<<<<< HEAD
     avg_timeOnIce_min = mean(timeOnIce) / 60,
     weight_kg = mean(weight_kg), # sollte unverändert bleiben
     # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
     height_cm = mean(height_cm)
+=======
+    avg_timeOnIce = mean(timeOnIce),
+    weight_kg = mean(weight_kg) # sollte unverändert bleiben
+    # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+>>>>>>> lasse
   ) %>%
   
   ungroup() %>%
@@ -87,13 +111,94 @@ player_stats <- final_data %>%
 
 ```
 
+<<<<<<< HEAD
 Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
+=======
+Der finale Datensatz sieht nun wie folgt aus:
+>>>>>>> lasse
 ```{r}
   str(player_stats)
 ```
 
 # Explorative Datenanalyse
+<<<<<<< HEAD
 Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhänge zu identifizieren, visualisieren wir im Folgenden mehrere Variablenpaare. Diese explorative Analyse dient sowohl der Plausibilitätsprüfung der Daten als auch der Identifikation potenziell interessanter Effekte für weiterführende Analysen.
+=======
+Um uns einen groben Überblick über die Daten zu verschaffen wollen wir nun ein paar Zusammenhänge plotten, um zu schauen, ob Daten richtig importiert worden sind.
+
+```{r}
+#| echo: false
+#| message: false
+library(patchwork) # um die plots besser anzuordnen
+
+
+p0 <- ggplot(player_stats, aes(x = avg_timeOnIce, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Spielzeit",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der Spielzeit auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p1 <- ggplot(player_stats, aes(x = weight_kg, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Gewicht des Spielers",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss des Spielergewichts auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Anzahl an 'Checks' pro Spiel",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der 'Check'-Anzahl auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+
+p3 <- ggplot(player_stats, aes(x = games_played, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Anzahl der gespielten Spiele",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der gespielten Spiele auf die Torquote"
+  ) + 
+theme(
+  plot.title = element_text(size = 6),
+  axis.title = element_text(size = 6),
+  axis.text  = element_text(size = 6)
+)
+
+(p3 | p1) /
+(p2 | p0)
+```
+
+Das sieht schon mal gut aus. Es macht durchaus Sinn, dass je mehr Spiele ein Spieler gespielt hat, desto mehr Tore hat dieser im Durchschnitt gemacht. Es macht ergibt auch Sinn, dass die dunkelgrau hinterlegten Konfidenzintervalle bei dem Plot "Einfluss des Spielergewichts auf die Torquote" zu den Rändern hin größer werden. Das liegt daran, dass man dort weniger Daten hat, da weniger Spieler in den extremen liegen und es dadurch zu mehr schwankungen kommen kann.
+
+Interessant wäre es auf jeden Fall auch den Einfluss der Spielzeit auf die Torquote genauer zu analysieren. Denn der hier geplottete Graph zeigt nach einem peak bei ungefähr 900 sekunden, einen klaren Abfall der Torquote.
+
+
+
+
+>>>>>>> lasse
 
 ```{r}
 #| echo: false
@@ -256,50 +361,113 @@ final_data %>%
 <<<<<<< HEAD
 ```{r}
 #| echo: false
-
-#data_final ist platzhalter bis fertige daten von Lars
+#| message: false
 
 # erstmal deskriptive statistik und boxplots von flo
 
+```
 
+Analyse: Einfluss der Position auf die Toranzahl
+
+Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Das wollen wir im folgenden überprüfen. Dafür wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
+
+1. Normalverteilung der Residuen:
+  Die Fehler des Modells müssen normalverteilt sein.
+
+2. Homogenität der Varianzen:
+  Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
+  
+Im best-case ist beides gegeben und wir können eine einfache ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
+
+Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
+
+```{r}
+#| echo: false
+#| message: false
+
+# Visuelle Prüfung Normalverteilung der Residuen
+model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
+
+plot(model_qq, which = 2) # ergebnis plotten
+
+# bei so großem datensatz anova sehr robust vgl. S.490 oben
+
+```
+
+Interpretation der Ergebnisse:
+
+Die gestrichelte Gerade zeigt eine Normalverteilung an. Zwei Dinge lassen sich hier klar erkennen:
+
+Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass es keine negativen Tore gibt. Es werden minimal 0 Tore geschossen.
+
+Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. Die Zahlen, die an diesen Datenpunkten stehen verweisen auf die Ausreißer (Toptorjäger).
+
+
+```{r}
+ausreisser_index <- c(773, 1564, 449) 
+player_stats[ausreisser_index, ]
+```
+
+Die Ausreißer sind von unten nach oben: Steven Stamkos, Auston Matthews, Alex Ovechkin. 
+
+Das bestätigt uns, dass der Plot funktioniert! Bei den Drei handelt es sich nämlich um die absolute Torjäger Elite. Alex Ovechkin zum Beispiel hat die meisten Tore in der NHL-Geschichte.
+
+Die schlechte Nachricht ist also: Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine ANOVA gegenüber der "Nicht-Normalverteilung" robust.
+
+Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde erneut eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
+Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
+
+```{r}
+#| echo: false
+#| message: false
 
 # hardcheck Varianzhomogenität
 # Levene-Test für Varianzhomogenität
 library(car)
-levene_res <- leveneTest(goals ~ primaryPosition, data = data_final)
+levene_res <- leveneTest(avg_goals ~ primaryPosition, data = player_stats)
 print(levene_res)
-# Wenn p > 0.05, ist die Varianz gleich 
+# Wenn p > 0.05, ist die Varianz gleich
+```
 
-# Visuelle Prüfung Normalverteilung der Residuen
-par(mfrow=c(1,2))
-plot(model_anova, which=1) # Check auf Linearität & Varianz
-plot(model_anova, which=2) # Q-Q Plot: Check auf Normalverteilung
-par(mfrow=c(1,1))
+Was hier ausgespuckt wird, ist auf den ersten Blick nicht ganz einleuchtend. Für unsere Zwecke müssen wir uns aber nur auf "Pr(>F)" (der p-Wert) konzentrieren. Dieser ist < 2.2e-16 (numerisch Null) also insbesondere kleiner 0.05. Also ist die Varianzhomogenität. Hier können wir nicht mathematisch argumentieren, wir führen also eine Welch-Anova durch.
 
-# bei so großem datensatz anova sehr robust vgl. S.490 oben
+Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore
 
-# Nullhypothese: alle Erwartungswerte sind gleich
-# Alternativhypothese: mindestens ein Erwartungswert unterscheidet sich
+Hierführ gibt es in R eine simple Funktion. Im Hintergrund geschieht folgendes:...
 
-model_anova <- aov(goals ~ primaryPosition, data = data_final) # ANOVA durchführen
-summary(model_anova) # Zusammenfassung ergebnisse
+```{r}
+#| echo: false
+#| message: false
 
-# hoffentlich unterschiede :)
+# Welch-ANOVA
+welch_result <- oneway.test(avg_goals ~ primaryPosition, data = player_stats, var.equal = FALSE)
+print(welch_result)
 
-#jetzt trotzdem Kruskal Wallis, weil Daten nicht normalverteilt
-kruskal_res <- kruskal.test(goals ~ primaryPosition, data = data_final)
-print(kruskal_res)
+```
 
+Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position auf den Torerfolg hindeutet.
 
-# Post-Hoc-Test (Tukey-Test), was genau unterscheidet sich
-tukey_test <- TukeyHSD(model_anova)
-print(tukey_test)
+Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir post-hoc einen Games-Howell-Test durch.
 
-plot(tukey_test, las = 1) # Plot von tukey
+```{r}
+#| echo: false
+#| message: false
 
-# auswertung von kru-wal mit dunn
-library(FSA)
-dunnTest(goals ~ primaryPosition, data = data_final, method = "bh")
+library(rstatix)
+
+gh_ergebnisse <- player_stats %>%
+  games_howell_test(avg_goals ~ primaryPosition)
+
+print(gh_ergebnisse)
+```
+
+Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt. Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
+
+...
+
+```{r}
+#| echo: false
+#| message: false
 
 # Quellen: 
 # ANOVA Buch Kapitel 13 ab S.529
@@ -311,7 +479,6 @@ dunnTest(goals ~ primaryPosition, data = data_final, method = "bh")
 ```
 =======
 >>>>>>> 9de3ca79f2e49b01dbd0d17b46bf810e33a6f144
-
 
 
 ## Levin

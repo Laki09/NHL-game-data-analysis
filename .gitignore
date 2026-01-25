@@ -6,5 +6,9 @@
 !report.qmd
 !referenzen.bib
 !poster/**
+<<<<<<< HEAD
+!Lasse_Rwork.R
+=======
 
+>>>>>>> main
 .Rproj.user
