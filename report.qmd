@@ -30,7 +30,7 @@ library(dplyr)
 
 
 
-Als ersten Schritt laden wir die Daten in ein geeignetes Format, um eine weiterführende Analyse durchführen zu können.
+Als ersten Schritt laden wir die Rohdaten in ein geeignetes Format, um eine weiterführende Analyse zu ermöglichen. Hierzu importieren wir sowohl die spielbezogenen Statistiken der Skater als auch die zugehörigen Spielerinformationen.
 ```{r}
 #| echo: false
 #| message: false
@@ -40,7 +40,9 @@ player_info <- read_csv("player_info.csv")
 
 # Datenbereinigung
 
-Anschließend müssen die Daten noch korrekt bereinigt werden, um später eine erleichterte Datenanalyse zu ermöglichen. Dazu selektieren wir die Spalten "player_id", "primaryPosition", "goals", "shots", "hits", "height_cm", "timeOnIce", "weight" und "shootsCatches". Weiter löschen wir die Daten für die Goalkeeper, da diese offensichtlich keine Tore schießen und die Daten dadurch nur verzerren würden.
+Im nächsten Schritt erfolgt die Bereinigung der Daten, um eine konsistente und gut analysierbare Datengrundlage zu schaffen. Zunächst wählen wir ausschließlich die für die Analyse relevanten Variablen aus. Dazu zählen unter anderem die Spielerposition, offensive Kennzahlen wie Tore und Schüsse, physische Merkmale sowie die durchschnittliche Eiszeit.
+
+Da Torhüter naturgemäß kaum zur Torerzielung beitragen, entfernen wir alle Spieler mit der Position „Goalkeeper“ aus dem Datensatz, um Verzerrungen in der Analyse zu vermeiden. Zusätzlich rechnen wir das Spielergewicht von Pfund in Kilogramm um.
 ```{r}
 #| echo: false
 #| message: false
@@ -58,7 +60,8 @@ final_data <- data_merged %>%
 
 ```
 
-Da nun jeder Spieler noch für jedes Spiel einen eigenen Eintrag besitzt führen wir diese Zeilen pro Spieler zusammen. Dazu berechnen wir für jede Spalte den empirischen Mittelwert für diesen Spieler.
+Da im aktuellen Datensatz jeder Spieler für jedes absolvierte Spiel einen eigenen Eintrag besitzt, werden die Daten im nächsten Schritt auf Spielerebene aggregiert. Hierzu berechnen wir für jeden Spieler den empirischen Mittelwert der relevanten Variablen über alle gespielten Partien hinweg.
+Zusätzlich ermitteln wir die Anzahl der absolvierten Spiele pro Spieler. Um statistisch belastbare Aussagen treffen zu können, berücksichtigen wir nur Spieler, die mindestens 15 Spiele absolviert haben.
 
 ```{r}
 #| echo: false
@@ -81,13 +84,13 @@ player_stats <- final_data %>%
 
 ```
 
-Der finale Datensatz sieht nun wie folgt aus:
+Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
 ```{r}
   str(player_stats)
 ```
 
 # Explorative Datenanalyse
-Um uns einen groben Überblick über die Daten zu verschaffen wollen wir nun ein paar Zusammenhänge plotten, um zu schauen, ob Daten richtig importiert worden sind.
+Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhänge zu identifizieren, visualisieren wir im Folgenden mehrere Variablenpaare. Diese explorative Analyse dient sowohl der Plausibilitätsprüfung der Daten als auch der Identifikation potenziell interessanter Effekte für weiterführende Analysen.
 
 ```{r}
 #| echo: false
@@ -145,10 +148,11 @@ theme_minimal(
 (p3 | p1) /
 (p2 | p0)
 ```
+Die dargestellten Zusammenhänge erscheinen insgesamt plausibel. So zeigt sich beispielsweise, dass Spieler mit einer höheren Anzahl an absolvierten Spielen im Durchschnitt mehr Tore erzielen, was intuitiv nachvollziehbar ist.
 
-Das sieht schon mal gut aus. Es macht durchaus Sinn, dass je mehr Spiele ein Spieler gespielt hat, desto mehr Tore hat dieser im Durchschnitt gemacht. Es macht ergibt auch Sinn, dass die dunkelgrau hinterlegten Konfidenzintervalle bei dem Plot "Einfluss des Spielergewichts auf die Torquote" zu den Rändern hin größer werden. Das liegt daran, dass man dort weniger Daten hat, da weniger Spieler in den extremen liegen und es dadurch zu mehr schwankungen kommen kann.
+Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Spielergewichts an den Rändern deutlich breiter werden. Dies ist darauf zurückzuführen, dass in diesen Extrembereichen weniger Beobachtungen vorliegen, was zu einer höheren Unsicherheit der Schätzung führt.
 
-Interessant wäre es auf jeden Fall auch den Einfluss der Spielzeit auf die Torquote genauer zu analysieren. Denn der hier geplottete Graph zeigt nach einem peak bei ungefähr 900 sekunden, einen klaren Abfall der Torquote.
+Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
 
 
 
