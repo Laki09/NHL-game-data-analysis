@@ -241,7 +241,7 @@ Was hier ausgespuckt wird, ist auf den ersten Blick nicht ganz einleuchtend. Fü
 
 Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore
 
-Hierführ gibt es in R eine simple Funktion. Im Hintergrund geschieht folgendes:...
+Hierfür gibt es in R eine simple Funktion. Im Hintergrund geschieht folgendes:...
 
 ```{r}
 #| echo: false
