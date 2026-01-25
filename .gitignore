@@ -1,6 +1,6 @@
 *
 !.gitignore
-!game_skter_stats.csv
+!game_skater_stats.csv
 !player_info.csv
 !README.md
 !report.qmd
