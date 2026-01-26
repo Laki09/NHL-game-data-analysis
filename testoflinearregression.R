@@ -30,6 +30,9 @@ str(final_data)
 
 mlr_M <- lm(goals ~ timeOnIce_min + shots + hits + primaryPosition + weight_kg, data = final_data)
 
+#Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
+#Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 
+#also der Konstanz der Fehlerstreuung über den gesamten Wertebereich der Vorhersagen.
 
 augment(mlr_M) %>%
   ggplot(aes(x = .fitted, y = .resid)) +
@@ -41,6 +44,10 @@ augment(mlr_M) %>%
   ) +
   theme_minimal()
 
+#Es wird die Verteilungsannahme der Fehlerterme untersucht.
+#Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
+#Der Quantil-Quantli-Plot dient der Identifikation von systemischen Abweichungen von der Annahma der Normalverteilung.
+#Diese ist insbesondere für Inferenzverfahren (Konfidenzintevalle und Hypothesentests) relevant.
 
 augment(mlr_M) %>%
   ggplot(aes(sample = .std.resid)) +
