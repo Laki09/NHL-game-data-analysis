@@ -60,7 +60,7 @@ final_data <- data_merged %>%
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
   drop_na()
-
+# bla
 ```
 
 
@@ -166,38 +166,15 @@ Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Sp
 
 Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
 
+Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekommen, werden wir nun eine Heatmap der Korrelationsmatrix aller möglichen numerischen Variablen plotten. Da lediglich die Position eine kategoriale Variable ist, plotten wir die Heatmaps zunächst für jede Position separat. Dabei können wir die Pearson-Korrelation verwenden, welche Hinweise auf einen linearen Zusammenhang zwischen jeweils zwei numerischen Variablen liefert. Ein Wert von +1 entspricht dabei einem perfekten positiven linearen Zusammenhang, ein Wert von -1 einem negativen. Ein Wert von 0 deutet auf keinerlei Linearität hin. 
 
 ```{r}
 #| echo: false
-#| warninig: false
-# Kategoriale Variablen kodieren
+#| warning: false
 
+# Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
 
-
-# Funktion: Heatmap mit ggplot2
-plot_heatmap <- function(cor_matrix, title = "Heatmap") {
-  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
-  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
-    geom_tile(color = "white") +
-    geom_text(aes(label = round(value, 2)), size = 3) +
-    scale_fill_gradient2(
-      low = "blue", mid = "white", high = "red",
-      midpoint = 0, limit = c(-1,1),
-      name = "Korrelation"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
-      axis.title.x = element_blank(),
-      axis.title.y = element_blank()
-    ) +
-    ggtitle(title)
-}
-
-# Spearman-Korrelation für alle Spieler (inkl. Position)
-cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
-plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
 
 # Pearson-Korrelation pro Position (nur numerische Variablen)
 numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
@@ -217,7 +194,7 @@ pearson_long <- player_stats %>%
 # Facet-Heatmap plotten
 ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(value, 2)), size = 3) +
+  geom_text(aes(label = round(value, 2)), size = 2) +
   scale_fill_gradient2(
     low = "blue", mid = "white", high = "red",
     midpoint = 0, limit = c(-1, 1),
@@ -227,32 +204,36 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   theme_minimal() +
   theme(
     base_size = 5,
-    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.x = element_text(size = 6, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 6),
     axis.title.x = element_blank(),
     axis.title.y = element_blank()
   ) +
-  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+  ggtitle("Korrelations-Heatmaps nach Position")
 
 ```
 
-Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+Einige triviale Korrelationen, wie die zwischen Körpergröße und Gewicht oder abgegebenen Schüssen und erzielten Toren, zeigen nochmals auf, dass die erhobenen Daten sehr plausibel sind und der Plot sinnvoll ist. 
 
-Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhängen, die sich der Heatmap entnehmen lassen, stechen insbesondere die Unterschiede in den Korrelationen zwischen den durchschnittlich erzielten Toren und den übrigen Datenwerten in Abhängigkeit von den verschiedenen Positionen hervor. 
 
-Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
 ```{r}
 
+#| echo: false
+#| warning: false
+
 #Boxplot Tore nach Position für Lasse ;)
-final_data %>%
+player_stats %>%
   filter(primaryPosition != "G") %>%
-  ggplot(aes(x = primaryPosition, y = goals)) +
+  ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
   geom_boxplot(outlier.alpha = 0.4) +
   geom_jitter(width = 0.15, alpha = 0.3) +
   labs(
     title = "Verteilung der Tore nach Position",
     x = "Position",
-    y = "Tore"
+    y = "Durchschnittliche Tore pro Spiel"
   ) +
   theme_minimal()
 
@@ -380,6 +361,26 @@ gh_ergebnisse <- player_stats %>%
 
 ```{r}
 # flo hier bitte gh_ergebnisse plotten :)
+
+#| echo: false
+#| message: false
+#| warning: false
+#| fig.height: 5
+#| fig.width: 8
+
+# Visualisierung der Differenzen
+ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.8) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Games-Howell Post-hoc Test",
+    subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
+    x = "Mittelwertdifferenz (avg_goals)",
+    y = "Vergleich"
+  ) +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 10))
 ```
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
