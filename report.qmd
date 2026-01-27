@@ -166,16 +166,13 @@ Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Sp
 
 Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
 
-Korrelationsheatmap:
-
-Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekommen, werden wir nun eine Heatmap der Korrelationsmatrix aller möglichen numerischen Variablen plotten. Da lediglich die Position eine kategoriale Variable ist, plotten wir die Heatmaps zunächst für jede Position separat. Dabei können wir die Pearson-Korrelation verwenden, welche Hinweise auf einen linearen Zusammenhang zwischen jeweils zwei numerischen Variablen liefern kann. Ein Wert von +1 entspricht dabei einem perfekten positiven linearen Zusammenhang, ein Wert von -1 einem negativen. Ein Wert von 0 deutet auf keinerlei Linearität hin. 
-
+Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekommen, werden wir nun eine Heatmap der Korrelationsmatrix aller möglichen numerischen Variablen plotten. Da lediglich die Position eine kategoriale Variable ist, plotten wir die Heatmaps zunächst für jede Position separat. Dabei können wir die Pearson-Korrelation verwenden, welche Hinweise auf einen linearen Zusammenhang zwischen jeweils zwei numerischen Variablen liefert. Ein Wert von +1 entspricht dabei einem perfekten positiven linearen Zusammenhang, ein Wert von -1 einem negativen. Ein Wert von 0 deutet auf keinerlei Linearität hin. 
 
 ```{r}
 #| echo: false
 #| warning: false
-# Kategoriale Variablen kodieren
 
+# Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
 
 
@@ -216,9 +213,9 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
 
 ```
 
-Einige triviale Korrelationen wie die zwischen Körpergröße und Gewicht oder Zeit auf dem Eis sowie abgegebenen Schüssen und erzielten Toren zeigen nochmals auf, dass die erhobenen Daten sehr plausibel sind. 
+Einige triviale Korrelationen, wie die zwischen Körpergröße und Gewicht oder abgegebenen Schüssen und erzielten Toren, zeigen nochmals auf, dass die erhobenen Daten sehr plausibel sind und der Plot sinnvoll ist. 
 
-Neben einigen weiteren interessanten Zusammenhängen, die durchaus logisch erscheinen und der Heatmap zu entnehmen sind, finden wir vor allem die Unterschiede in den Korrelationen zwischen den durchschnittlich erzielten Toren und den anderen Werten bei den verschiedenen Positionen sehr interessant. 
+Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhängen, die sich der Heatmap entnehmen lassen, stechen insbesondere die Unterschiede in den Korrelationen zwischen den durchschnittlich erzielten Toren und den übrigen Datenwerten in Abhängigkeit von den verschiedenen Positionen hervor. 
 
 Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
@@ -236,7 +233,7 @@ player_stats %>%
   labs(
     title = "Verteilung der Tore nach Position",
     x = "Position",
-    y = "Tore"
+    y = "Durchschnittliche Tore pro Spiel"
   ) +
   theme_minimal()
 
@@ -359,6 +356,26 @@ gh_ergebnisse <- player_stats %>%
 
 ```{r}
 # flo hier bitte gh_ergebnisse plotten :)
+
+#| echo: false
+#| message: false
+#| warning: false
+#| fig.height: 5
+#| fig.width: 8
+
+# Visualisierung der Differenzen
+ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.8) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Games-Howell Post-hoc Test",
+    subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
+    x = "Mittelwertdifferenz (avg_goals)",
+    y = "Vergleich"
+  ) +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 10))
 ```
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
