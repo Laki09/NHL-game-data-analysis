@@ -96,6 +96,7 @@ player_stats <- final_data %>%
 Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
 
 ```{r}
+#| echo: false
   str(player_stats)
 ```
 
@@ -220,7 +221,6 @@ Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhän
 Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
 ```{r}
-
 #| echo: false
 #| warning: false
 
@@ -265,10 +265,10 @@ vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilun
 # Visuelle Prüfung Normalverteilung der Residuen
 model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
 
-# par() um globale textgröße zu senken
+# par() um globale textgröße zu senken (nur für diesen Plot)
 op <- par(cex.main = 0.8, cex.lab = 0.8, cex.axis = 0.7)
 
-plot(model_qq, which = 2)
+plot(model_qq, which = 2, title, "QQ_Residuen", caption = "", sub = "")
 
 par(op) # setzt Grafik-Einstellungen wieder zurück
 
@@ -360,8 +360,6 @@ gh_ergebnisse <- player_stats %>%
 ```
 
 ```{r}
-# flo hier bitte gh_ergebnisse plotten :)
-
 #| echo: false
 #| message: false
 #| warning: false
@@ -385,17 +383,15 @@ ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
 drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen
-Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt.
-Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu
-erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis
-harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
+Verteidigern und Stürmern. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang
+gezeigten Boxplots.
 
 ```{r}
 #| echo: false
 #| message: false
 
 # Quellen: 
-# ANOVA Buch Kapitel 13 ab S.529
+# ANOVA Buch Kapitel 13 ab S.529 erklärt, Annahmen Seite 535, 536ff
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
 # YouTube: Dr. Joshua Paul Steimel
 # Tukey Verweis bei Seite 549
