@@ -1,5 +1,5 @@
 ---
-title: "Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten"
+title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
 author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
 format: 
   pdf:
@@ -10,11 +10,12 @@ format:
 bibliography: referenzen.bib
 ---
 
-
+(@kaggledaten_source, @stat_skript_source, @pennstate_residuals_source, @ford_qqplots_source, @grossesBuch)
+#Torerfolg ist unabghängig
 # Einleitung
 In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
 Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
-Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_cancer), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
+Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
 
 ```{r}
 #| echo: false
@@ -88,16 +89,34 @@ player_stats <- final_data %>%
   ) %>%
   
   ungroup() %>%
-  filter(games_played >= 15) # mindest Anzahl an Spielen
-
+  filter(games_played >= 15) %>% # mindest Anzahl an Spielen
+  filter(avg_timeOnIce_min >= 5) # Spieler sollten mindestens einmal pro Spiel auf dem Eis stehen
 ```
 
 
-Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
+
+Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse. Der Datensatz umfasst `r nrow(player_stats)` Beobachtungen.
+
 
 ```{r}
 #| echo: false
+<<<<<<< HEAD
   str(player_stats)
+=======
+
+player_stats %>%
+  slice_head(n = 5) %>%
+  kable(
+    caption = "Finaler Spielerdatensatz",
+    digits = 2,
+    col.names = c(
+      "Spieler-ID", "Position", "Spiele",
+      "Ø Tore", "Ø Schüsse", "Ø Hits",
+      "Ø Eiszeit (Min)", "Gewicht (kg)", "Größe (cm)"
+    )
+  )
+
+>>>>>>> main
 ```
 
 # Explorative Datenanalyse
@@ -365,6 +384,8 @@ gh_ergebnisse <- player_stats %>%
 #| warning: false
 #| fig.height: 5
 #| fig.width: 8
+
+# flo hier bitte gh_ergebnisse plotten :)
 
 # Visualisierung der Differenzen
 ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
