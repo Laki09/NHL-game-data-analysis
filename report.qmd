@@ -260,7 +260,7 @@ final_data %>%
 
 # Statistische Methoden
 
-## Lasse
+## Einfaktorielle Varianzanalyse
 
 
 ```{r}
@@ -369,7 +369,7 @@ auf den Torerfolg hindeutet.
 
 Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
 jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
-post-hoc einen Games-Howell-Test durch.
+post-hoc einen Games-Howell-Test durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
 
 ```{r}
 #| echo: false
@@ -399,7 +399,7 @@ harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
 # Quellen: 
 # ANOVA Buch Kapitel 13 ab S.529
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
-
+#YouTube: Dr. Joshua Paul Steimel
 # Tukey Verweis bei Seite 549
 
 # Visualisierung der Unterschiede
