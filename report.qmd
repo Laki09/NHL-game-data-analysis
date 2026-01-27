@@ -61,7 +61,7 @@ final_data <- data_merged %>%
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
   drop_na()
-
+# bla
 ```
 
 
@@ -182,38 +182,15 @@ Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Sp
 
 Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
 
+Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekommen, werden wir nun eine Heatmap der Korrelationsmatrix aller möglichen numerischen Variablen plotten. Da lediglich die Position eine kategoriale Variable ist, plotten wir die Heatmaps zunächst für jede Position separat. Dabei können wir die Pearson-Korrelation verwenden, welche Hinweise auf einen linearen Zusammenhang zwischen jeweils zwei numerischen Variablen liefert. Ein Wert von +1 entspricht dabei einem perfekten positiven linearen Zusammenhang, ein Wert von -1 einem negativen. Ein Wert von 0 deutet auf keinerlei Linearität hin. 
 
 ```{r}
 #| echo: false
-#| warninig: false
-# Kategoriale Variablen kodieren
+#| warning: false
 
+# Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
 
-
-# Funktion: Heatmap mit ggplot2
-plot_heatmap <- function(cor_matrix, title = "Heatmap") {
-  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
-  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
-    geom_tile(color = "white") +
-    geom_text(aes(label = round(value, 2)), size = 3) +
-    scale_fill_gradient2(
-      low = "blue", mid = "white", high = "red",
-      midpoint = 0, limit = c(-1,1),
-      name = "Korrelation"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
-      axis.title.x = element_blank(),
-      axis.title.y = element_blank()
-    ) +
-    ggtitle(title)
-}
-
-# Spearman-Korrelation für alle Spieler (inkl. Position)
-cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
-plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
 
 # Pearson-Korrelation pro Position (nur numerische Variablen)
 numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
@@ -233,7 +210,7 @@ pearson_long <- player_stats %>%
 # Facet-Heatmap plotten
 ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(value, 2)), size = 3) +
+  geom_text(aes(label = round(value, 2)), size = 2) +
   scale_fill_gradient2(
     low = "blue", mid = "white", high = "red",
     midpoint = 0, limit = c(-1, 1),
@@ -243,32 +220,36 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   theme_minimal() +
   theme(
     base_size = 5,
-    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.x = element_text(size = 6, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 6),
     axis.title.x = element_blank(),
     axis.title.y = element_blank()
   ) +
-  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+  ggtitle("Korrelations-Heatmaps nach Position")
 
 ```
 
-Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+Einige triviale Korrelationen, wie die zwischen Körpergröße und Gewicht oder abgegebenen Schüssen und erzielten Toren, zeigen nochmals auf, dass die erhobenen Daten sehr plausibel sind und der Plot sinnvoll ist. 
 
-Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhängen, die sich der Heatmap entnehmen lassen, stechen insbesondere die Unterschiede in den Korrelationen zwischen den durchschnittlich erzielten Toren und den übrigen Datenwerten in Abhängigkeit von den verschiedenen Positionen hervor. 
 
-Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
 ```{r}
 
+#| echo: false
+#| warning: false
+
 #Boxplot Tore nach Position für Lasse ;)
-final_data %>%
+player_stats %>%
   filter(primaryPosition != "G") %>%
-  ggplot(aes(x = primaryPosition, y = goals)) +
+  ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
   geom_boxplot(outlier.alpha = 0.4) +
   geom_jitter(width = 0.15, alpha = 0.3) +
   labs(
     title = "Verteilung der Tore nach Position",
     x = "Position",
-    y = "Tore"
+    y = "Durchschnittliche Tore pro Spiel"
   ) +
   theme_minimal()
 
@@ -276,20 +257,9 @@ final_data %>%
 
 # Statistische Methoden
 
-## Lasse
+## Einfaktorielle Varianzanalyse:  Einfluss der Position auf die Toranzahl
 
-
-```{r}
-#| echo: false
-#| message: false
-
-# erstmal deskriptive statistik und boxplots von flo
-
-```
-
-Analyse: Einfluss der Position auf die Toranzahl
-
-Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Das wollen wir im folgenden überprüfen. Dafür wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
+Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
 
 1. Normalverteilung der Residuen:
   Die Fehler des Modells müssen normalverteilt sein.
@@ -297,9 +267,12 @@ Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Ein
 2. Homogenität der Varianzen:
   Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
   
-Im best-case ist beides gegeben und wir können eine einfache ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
+Im best-case ist beides gegeben und wir können eine Standard ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
 
-Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
+### Überprüfung der Annahmen
+
+Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir
+vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
 
 ```{r}
 #| echo: false
@@ -314,27 +287,17 @@ plot(model_qq, which = 2) # ergebnis plotten
 
 ```
 
-Interpretation der Ergebnisse:
-
 Die gestrichelte Gerade zeigt eine Normalverteilung an. Zwei Dinge lassen sich hier klar erkennen:
 
-Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass es keine negativen Tore gibt. Es werden minimal 0 Tore geschossen.
+Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass minimal 0 Tore geschossen werden.
 
-Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. Die Zahlen, die an diesen Datenpunkten stehen verweisen auf die Ausreißer (Toptorjäger).
+Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. 
 
+Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der
+enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine
+ANOVA gegenüber der “Nicht-Normalverteilung” robust
 
-```{r}
-ausreisser_index <- c(773, 1564, 449) 
-player_stats[ausreisser_index, ]
-```
-
-Die Ausreißer sind von unten nach oben: Steven Stamkos, Auston Matthews, Alex Ovechkin. 
-
-Das bestätigt uns, dass der Plot funktioniert! Bei den Drei handelt es sich nämlich um die absolute Torjäger Elite. Alex Ovechkin zum Beispiel hat die meisten Tore in der NHL-Geschichte.
-
-Die schlechte Nachricht ist also: Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine ANOVA gegenüber der "Nicht-Normalverteilung" robust.
-
-Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde erneut eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
+Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
 Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
 
 ```{r}
@@ -345,29 +308,57 @@ Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
 # Levene-Test für Varianzhomogenität
 library(car)
 levene_res <- leveneTest(avg_goals ~ primaryPosition, data = player_stats)
-print(levene_res)
+
+# nur p- und F-Wert wichtig
+f_val_levene <- round(levene_res$`F value`[1], 2)
+p_val_levene <- format.pval(levene_res$`Pr(>F)`[1], eps = 0.001)
+
+cat(paste0("Ergebnis Levene-Test: F = ", f_val_levene, ", p = ", p_val_levene))
+
 # Wenn p > 0.05, ist die Varianz gleich
 ```
 
-Was hier ausgespuckt wird, ist auf den ersten Blick nicht ganz einleuchtend. Für unsere Zwecke müssen wir uns aber nur auf "Pr(>F)" (der p-Wert) konzentrieren. Dieser ist < 2.2e-16 (numerisch Null) also insbesondere kleiner 0.05. Also ist die Varianzhomogenität. Hier können wir nicht mathematisch argumentieren, wir führen also eine Welch-Anova durch.
+Der p wert ist < 2.2e-16 (numerisch Null) also muss unsere Nullhypothese, dass die
+Varianzen homogen sind, verworfen werden. Der hohe F-Wert () untermalt dass die
+Positionen sehr unterschiedliche Varianzen haben.Hier können wir nicht über die
+Datengröße argumentieren, wir führen also eine Welch-Anova durch.
 
-Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore
+### Durchführung der Varianzanalyse und Auswertung
 
-Hierfür gibt es in R eine simple Funktion. Im Hintergrund geschieht folgendes:...
+Die Welch ANOVA prüft, ob sich die Mittelwerte der Torquoten zwischen den
+verschiedenen Spielpositionen systematisch unterscheiden. Im Gegensatz zu
+Standardverfahren berücksichtigt sie dabei mathematisch, dass die Gruppen sehr
+unterschiedliche Streuungen aufweisen können – etwa wenn Top-Scorer die Varianz bei
+den Stürmern massiv erhöhen. Durch eine spezielle Gewichtung dieser Varianzen und
+eine Anpassung der Freiheitsgrade liefert der Test ein robustes Ergebnis, das nicht
+durch extreme Einzelbeobachtungen oder ungleiche Gruppengrößen verfälscht wird.
+
+Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore.
 
 ```{r}
 #| echo: false
 #| message: false
 
 # Welch-ANOVA
-welch_result <- oneway.test(avg_goals ~ primaryPosition, data = player_stats, var.equal = FALSE)
-print(welch_result)
+welch_result <- oneway.test(avg_goals ~ primaryPosition, data =
+  player_stats,var.equal = FALSE)
 
+# Wieder nur F- und p-Wert wichtig
+f_val_welch <- round(welch_result$statistic, 2)
+p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
+
+cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
-Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position auf den Torerfolg hindeutet.
+Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler
+Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht
+dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
+Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
+auf den Torerfolg hindeutet.
 
-Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir post-hoc einen Games-Howell-Test durch.
+Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
+jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
+post-hoc einen Games-Howell-Test durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
 
 ```{r}
 #| echo: false
@@ -377,13 +368,38 @@ library(rstatix)
 
 gh_ergebnisse <- player_stats %>%
   games_howell_test(avg_goals ~ primaryPosition)
-
-print(gh_ergebnisse)
 ```
 
-Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt. Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
+```{r}
+# flo hier bitte gh_ergebnisse plotten :)
 
-...
+#| echo: false
+#| message: false
+#| warning: false
+#| fig.height: 5
+#| fig.width: 8
+
+# Visualisierung der Differenzen
+ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.8) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Games-Howell Post-hoc Test",
+    subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
+    x = "Mittelwertdifferenz (avg_goals)",
+    y = "Vergleich"
+  ) +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 10))
+```
+
+Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
+drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen
+Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt.
+Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu
+erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis
+harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
 
 ```{r}
 #| echo: false
@@ -392,7 +408,7 @@ Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich di
 # Quellen: 
 # ANOVA Buch Kapitel 13 ab S.529
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
-
+# YouTube: Dr. Joshua Paul Steimel
 # Tukey Verweis bei Seite 549
 
 # Visualisierung der Unterschiede
@@ -497,6 +513,8 @@ tidy(mlr_M2) %>%
 
 
 # Ergebnisse und Schlussfolgerungen
+## Marius
+
 
 
 
