@@ -1,5 +1,5 @@
 ---
-title: "Analyse des Zusammenhangs zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten"
+title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
 author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
 format: 
   pdf:
@@ -10,11 +10,11 @@ format:
 bibliography: referenzen.bib
 ---
 
-
+(@kaggledaten_source, @stat_skript_source, @pennstate_residuals_source, @ford_qqplots_source, @grossesBuch)
 # Einleitung
 In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
 Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
-Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@yadav_2024_cancer), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
+Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (@kaggledaten), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
 
 ```{r}
 #| echo: false
