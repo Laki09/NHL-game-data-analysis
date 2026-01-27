@@ -1,4 +1,4 @@
-# Analyse des Zusammenhangs zwischen Torerfolg, Spielercharakteristika und Position in der NHL
+# Analyse des Zusammenhangs zwischen Torerfolg, Spielercharakteristika und Position in der NHL.
 
 ## Einleitung
 
