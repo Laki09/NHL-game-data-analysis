@@ -260,7 +260,7 @@ final_data %>%
 
 # Statistische Methoden
 
-## Einfaktorielle Varianzanalyse:  Einfluss der Position auf die Toranzahl
+## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
 Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
 
@@ -284,7 +284,12 @@ vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilun
 # Visuelle Prüfung Normalverteilung der Residuen
 model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
 
-plot(model_qq, which = 2) # ergebnis plotten
+# par() um globale textgröße zu senken
+op <- par(cex.main = 0.8, cex.lab = 0.8, cex.axis = 0.7)
+
+plot(model_qq, which = 2)
+
+par(op) # setzt Grafik-Einstellungen wieder zurück
 
 # bei so großem datensatz anova sehr robust vgl. S.490 oben
 
