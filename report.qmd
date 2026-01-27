@@ -220,7 +220,6 @@ Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhän
 Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
 ```{r}
-
 #| echo: false
 #| warning: false
 
@@ -355,13 +354,13 @@ gh_ergebnisse <- player_stats %>%
 ```
 
 ```{r}
-# flo hier bitte gh_ergebnisse plotten :)
-
 #| echo: false
 #| message: false
 #| warning: false
 #| fig.height: 5
 #| fig.width: 8
+
+# flo hier bitte gh_ergebnisse plotten :)
 
 # Visualisierung der Differenzen
 ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
