@@ -24,6 +24,7 @@ Dafür gehen wir in drei Schritten vor:
 ## Datengrundlage
 Die Untersuchung basiert auf dem Datensatz „NHL Game Data“ (@kaggledaten_source), welcher über die Plattform Kaggle bezogen wurde. Dieser umfasst detaillierte Spielstatistiken der Saisons 2000/2001 bis 2019/2020. Für die vorliegende Analyse wurden die Tabellen player_info.csv (biometrische Daten) und game_skater_stats.csv (leistungsbezogene Metriken) zusammengeführt, um eine ganzheitliche Betrachtung auf Spielerebene zu ermöglichen.
 
+
 ```{r}
 #| echo: false
 #| message: false
