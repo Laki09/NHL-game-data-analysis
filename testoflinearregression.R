@@ -24,7 +24,7 @@ final_data <- data_merged %>%
 
 str(final_data)
 
-
+###########################################################################################################################################
 
 # Lineare Regression
 
@@ -67,9 +67,7 @@ augment(mlr_M) %>%
 #Die Struktur verletzt die Normalverteilungsannahme der Fehlerterme.
 #Aussagen auf Basis des linearen Regressionsmodells sinid also nur eingeschränkt interpretierbar.
 
-
-#Unabhängigkeit der Residuen begründen
-
+###################################################################################################################################
 
 
 
@@ -129,6 +127,10 @@ str(player_stats)
 
 
 # MLR-Modell
+#Auch für das Regressionsmodell, das auf Spielermittelwerten basiert wird im Folgenden die Gültigkeit zentraler Modelannahmen geprüft.
+#
+
+#########################################################################################################################################
 
 mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
 
@@ -142,6 +144,12 @@ augment(mlr_M2) %>%
   ) +
   theme_minimal()
 
+#Der Residual-vs-Fitted-Plot zeigt im Vergleich zum vorherigen Modell keine parallelen Linien.
+#Das deutet auf eine bessere Modellanpassung hin. Weiterhin ist eine Zunahme der Streuung bei größeren vorhergesagten Werten zu erkennen.
+#Die Heteroskedastizität konnte also nicht vollständig eliminiert werden.
+
+
+#Im Folgenden der QQ-Plot der aggregierten Daten
 
 augment(mlr_M2) %>%
   ggplot(aes(sample = .std.resid)) +
@@ -150,8 +158,18 @@ augment(mlr_M2) %>%
   labs(title = "Q-Q-Plot der Residuen") +
   theme_minimal()
 
-#Unabhängigkeit der Residuen begründen
+#Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
+#Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
+#Der rechte Rand deutet auf vereinzelte Extremwerte hin, jedoch nicht wie im anderen Modell.
+#Die Annahme unabhängiger Residuen erscheint plausibel, da die Analyse auf spielerbezogenen Durchschnittswerten basiert.
+#Der Umstand, dass ein Spieler der in Vergangenheit gute Leistungen erbracht hat diese auch in Zukunft zeigen wird,
+#wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spieler berücksichtigt.
 
-#Multikolinearität
-library(car)
-vif(mlr_M)
+########################################################################################################################################
+
+#Der Blick auf aktuelle Hockey-Analytics zeigt, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden.
+#Eishockey ist im Vergleich zu anderen Sportarten Trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
+#Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen.
+#Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
+#Angesichts rasant steigender Franchise Bewertungen und wachsender Profitabilität ist die NHL längst nicht mehr nur ein Sport, sondern ein Milliardenökosystem,
+#in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben.
