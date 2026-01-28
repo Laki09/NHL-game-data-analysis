@@ -322,8 +322,8 @@ cat(paste0("Ergebnis Levene-Test: F = ", f_val_levene, ", p = ", p_val_levene))
 # Wenn p > 0.05, ist die Varianz gleich
 ```
 
-Der p wert ist < 2.2e-16 (numerisch Null) also muss unsere Nullhypothese, dass die
-Varianzen homogen sind, verworfen werden. Der hohe F-Wert () untermalt dass die
+Der p wert ist `r p_val_levene` (numerisch Null) also muss unsere Nullhypothese, dass die
+Varianzen homogen sind, verworfen werden. Der hohe F-Wert (`r f_val_levene`) untermalt dass die
 Positionen sehr unterschiedliche Varianzen haben.Hier können wir nicht über die
 Datengröße argumentieren, wir führen also eine Welch-Anova durch.
 
@@ -354,8 +354,8 @@ p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
 cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
-Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler
-Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht
+Der p-Wert `r p_val_welch` belegt, dass die Nullhypothese mit maximaler
+Sicherheit verworfen werden kann. Der beachtliche F-Wert von `r f_val_welch` unterstreicht
 dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
 Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
 auf den Torerfolg hindeutet.
