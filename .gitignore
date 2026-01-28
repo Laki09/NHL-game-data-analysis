@@ -6,4 +6,6 @@
 !report.qmd
 !referenzen.bib
 !poster/**
+!testoflinearregression.R
 
+.Rproj.user
