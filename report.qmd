@@ -256,7 +256,7 @@ player_stats %>%
 
 # Statistische Methoden
 
-## Einfaktorielle Varianzanalyse:  Einfluss der Position auf die Toranzahl
+## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
 Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
 
@@ -280,7 +280,12 @@ vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilun
 # Visuelle Prüfung Normalverteilung der Residuen
 model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
 
-plot(model_qq, which = 2) # ergebnis plotten
+# par() um globale textgröße zu senken (nur für diesen Plot)
+op <- par(cex.main = 0.8, cex.lab = 0.8, cex.axis = 0.7)
+
+plot(model_qq, which = 2, title, "QQ_Residuen", caption = "", sub = "")
+
+par(op) # setzt Grafik-Einstellungen wieder zurück
 
 # bei so großem datensatz anova sehr robust vgl. S.490 oben
 
@@ -317,8 +322,8 @@ cat(paste0("Ergebnis Levene-Test: F = ", f_val_levene, ", p = ", p_val_levene))
 # Wenn p > 0.05, ist die Varianz gleich
 ```
 
-Der p wert ist < 2.2e-16 (numerisch Null) also muss unsere Nullhypothese, dass die
-Varianzen homogen sind, verworfen werden. Der hohe F-Wert () untermalt dass die
+Der p wert ist `r p_val_levene` (numerisch Null) also muss unsere Nullhypothese, dass die
+Varianzen homogen sind, verworfen werden. Der hohe F-Wert (`r f_val_levene`) untermalt dass die
 Positionen sehr unterschiedliche Varianzen haben.Hier können wir nicht über die
 Datengröße argumentieren, wir führen also eine Welch-Anova durch.
 
@@ -349,8 +354,8 @@ p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
 cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
-Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler
-Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht
+Der p-Wert `r p_val_welch` belegt, dass die Nullhypothese mit maximaler
+Sicherheit verworfen werden kann. Der beachtliche F-Wert von `r f_val_welch` unterstreicht
 dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
 Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
 auf den Torerfolg hindeutet.
@@ -395,17 +400,15 @@ ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
 drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen
-Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt.
-Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu
-erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis
-harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
+Verteidigern und Stürmern. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang
+gezeigten Boxplots.
 
 ```{r}
 #| echo: false
 #| message: false
 
 # Quellen: 
-# ANOVA Buch Kapitel 13 ab S.529
+# ANOVA Buch Kapitel 13 ab S.529 erklärt, Annahmen Seite 535, 536ff
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
 # YouTube: Dr. Joshua Paul Steimel
 # Tukey Verweis bei Seite 549
