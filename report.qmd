@@ -462,11 +462,7 @@ Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert ho
 
 3) Gewicht: Das Körpergewicht (weight_kg) zeigt keinen signifikanten Einfluss ($p > 0.05$). Masse allein korreliert nicht mit Torgefahr.
 
-Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies ist bei der Modellierung 
-
-singulärer ... ?
-
-Ereignisse im Sport zu erwarten, da der Ausgang eines einzelnen Spiels stark von Zufallskomponenten beeinflusst wird, die nicht durch die unabhängigen Variablen erklärt werden können.
+Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies ist bei der Modellierung einzelner Ereignisse im Sport zu erwarten, da der Ausgang eines einzelnen Spiels stark von Zufallskomponenten beeinflusst wird, die nicht durch die unabhängigen Variablen erklärt werden können.
 
 
 ```{r}
