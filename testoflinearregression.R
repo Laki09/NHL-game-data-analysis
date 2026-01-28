@@ -165,7 +165,7 @@ augment(mlr_M2) %>%
 #Der Umstand, dass ein Spieler der in Vergangenheit gute Leistungen erbracht hat diese auch in Zukunft zeigen wird,
 #wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spieler berücksichtigt.
 
-########################################################################################################################################
+#########################################################################################################################################
 
 #Der Blick auf aktuelle Hockey-Analytics zeigt, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden.
 #Eishockey ist im Vergleich zu anderen Sportarten Trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
