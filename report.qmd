@@ -428,8 +428,8 @@ gezeigten Boxplots.
 
 ## Multiple Lineare Regression.
 ### Methoden: Erklärung des Modells
-Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den isolierten Effekt einer unabhängigen Variable (z. B. Schüsse) auf die abhängige Variable (Tore) zu schätzen, während alle anderen Einflussfaktoren rechnerisch konstant gehalten werden (*Ceteris-paribus*-Effekt).
-Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben:
+Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den isolierten Effekt einer unabhängigen Variable (z. B. Schüsse) auf die abhängige Variable (Tore) zu schätzen, während alle anderen Einflussfaktoren rechnerisch konstant gehalten werden (*Ceteris-paribus*-Effekt) [@fahrmeir_statistik_2016].
+Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben [@hedderich_sachs_2016]:
 $$Goals_i = \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i + \beta_4 \cdot Weight_i + \beta_5 \cdot Position_i + \epsilon_i$$
 Hierbei repräsentiert $\beta_0$ den Achsenabschnitt (Intercept) und $\beta_1$ bis $\beta_5$ die sogenannten Regressionskoeffizienten. 
 Der Fehlerterm $\epsilon_i$ repräsentiert die stochastische Störgröße (Zufall und unerklärte Varianz). Wir nehmen theoretisch an, dass dieser Fehlerterm normalverteilt ist ($\epsilon_i \sim N(0, \sigma^2)$) und eine konstante Varianz aufweist (Homoskedastizität).
@@ -440,7 +440,10 @@ Wir führen die Analyse auf zwei Ebenen durch:
 
 2.  **Modell B (Spieler-Ebene):** Analyse der durchschnittlichen Saisonleistung (aggregierte Daten zur Reduktion von Zufallsschwankungen).
 
-**Voraussetzungen des Modells:** Damit die statistischen Inferenzschlüsse gültig sind, müssen die Gauss-Markov-Annahmen erfüllt sein. Dazu zählen: (1) Linearität, (2) Unabhängigkeit der Fehlerterme, (3) Homoskedastizität sowie (4) Normalverteilung der Residuen. Eine grafische Überprüfung dieser Annahmen erfolgt im Rahmen der Modelldiagnose in Abschnitt 4.
+**Voraussetzungen des Modells:** Damit die statistischen Inferenzschlüsse gültig sind, müssen die Gauss-Markov-Annahmen erfüllt sein [@fahrmeir_statistik_2016]. Dazu zählen: (1) **Linearität** des Zusammenhangs,
+(2) **Unabhängigkeit** der Fehlerterme,
+(3) **Homoskedastizität** (konstante Varianz) [@regorz_2024_homoskedastizitaet], sowie
+(4) **Normalverteilung** der Residuen. Eine grafische Überprüfung dieser Annahmen erfolgt im Rahmen der Modelldiagnose in Abschnitt 4 unter Zuhilfenahme von Residual- und Q-Q-Plots [@pennstate_residuals_source; @ford_qqplots_source].
 
 
 ```{r}
