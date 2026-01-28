@@ -36,6 +36,7 @@ library(dplyr)
 library(reshape2)
 library(broom)
 library(knitr)
+library(patchwork)
 ```
 
 
@@ -430,96 +431,561 @@ gezeigten Boxplots.
 
 
 ```{r}
-#| label: regression-analyse
 #| echo: false
 #| message: false
-#| warning: false
+# von Levin geschrieben
+player_stats <- final_data %>%
+  group_by(player_id, primaryPosition) %>%
+  summarise(
+    games_played = n(), # Wie oft gespielt?
+    avg_goals = mean(goals),
+    avg_shots = mean(shots),
+    avg_hits = mean(hits),
 
 # Regression 1
 mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
 
-summary(mlr_M)
-tidy(mlr_M)
-
-# Boxplot
-ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
-  geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
-  labs(
-    title = "Zusammenhang Anzahl Schüsse und erzielten Toren",
-    subtitle = "Anzahl der Schüsse pro Spiel, gruppiert nach erzielten Toren",
-    x = "Erzielte Tore im Spiel",
-    y = "Abgegebene Schüsse"
-  ) +
-  theme_minimal()
-
-# Coefficient Plot (für Abschnitt 4)
-tidy(mlr_M, conf.int = TRUE) %>%
-  filter(term != "(Intercept)") %>%
-  ggplot(aes(x= estimate, y = reorder(term, estimate))) +
-  # 0 rausnehmen
-  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
-  #Fehlerbalken, Konfidenz
-  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray50") +
-  #Schätzwerte als Punkte
-  geom_point(size = 3, color = "darkblue") +
-  labs(
-    title = "Was treibt den Torerfolg?",
-    subtitle = "Einflussfaktoren aus der Multiplen Regression (Rechts = Positiv, Links = Negativ)",
-    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
-    y = ""
-    ) +
-  theme_minimal()
-
-# Für den Quarto Bericht - Ausgabe vergleiche mit summary und tidy
-tidy(mlr_M) %>%
-  select(term, estimate, p.value) %>%
-  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
-  kable(caption = "Ergebnisse der Regressionsanalyse")
-
-# Regression 2
-mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
-
-summary(mlr_M2)
-tidy(mlr_M2) 
-
-# Scatterplot, da floats verwendet kein Boxplot
-ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosition)) +
-  geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm", se = FALSE) +
-  labs(
-    title = "Spieler-Analyse",
-    subtitle = "Durchschnittswert pro Spiel", # jeder Spieler = 1 Punkt
-    x = "Durchschnittliche Schüsse pro Spiel",
-    y = "Durchschnittliche Tore pro Spiel"
-  ) +
-  theme_minimal()
-
-
-# Koeffizientenplot "Analog" zum 1. Modell
-tidy(mlr_M2, conf.int = TRUE) %>%
-  filter(term != "(Intercept)") %>%
-  ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
-  geom_point(size = 3, color = "darkgreen") + 
-  geom_errorbarh(height = 0.2, color = "gray50") +
-  labs(
-    title = "Was macht einen Spieler über die Saison erfolgreich?",
-    subtitle = "Einflussfaktoren auf den Durchschnitts-Torerfolg",
-    x = "Einflussstärke (Beta-Koeffizienten aus der Formel)",
-    y = ""
-  ) +
-  theme_minimal()
-
-# Für den Quarto Bericht
-tidy(mlr_M2) %>%
-  select(term, estimate, p.value) %>%
-  mutate(across(where(is.numeric), \(x) round(x,10))) %>% # Rundung
-  kable(caption = "Ergebnisse der Regressionsanalyse")
-
+  ) %>%
+  
+  ungroup() %>%
+  filter(games_played >= 15) # mindest Anzahl an Spielen
 
 ```
 
 
+Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
+
+```{r}
+  str(player_stats)
+```
+
+# Explorative Datenanalyse
+
+Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhänge zu identifizieren, visualisieren wir im Folgenden mehrere Variablenpaare. Diese explorative Analyse dient sowohl der Plausibilitätsprüfung der Daten als auch der Identifikation potenziell interessanter Effekte für weiterführende Analysen.
+
+
+```{r}
+#| echo: false
+#| message: false
+library(patchwork) # um die plots besser anzuordnen
+
+
+p0 <- ggplot(player_stats, aes(x = avg_timeOnIce_min, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Spielzeit",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der Spielzeit auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p1 <- ggplot(player_stats, aes(x = weight_kg, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Gewicht des Spielers",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss des Spielergewichts auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Durchschnittliche Anzahl an 'Checks' pro Spiel",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der 'Check'-Anzahl auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+
+p3 <- ggplot(player_stats, aes(x = games_played, y = avg_goals)) + 
+  geom_smooth() + 
+  labs(
+    x = "Anzahl der gespielten Spiele",
+    y = "Durchschnittliche Anzahl an Toren",
+    title = "Einfluss der gespielten Spiele auf die Torquote"
+  ) + 
+theme_minimal(
+  base_size = 6
+)
+
+(p3 | p1) /
+(p2 | p0)
+```
+Die dargestellten Zusammenhänge erscheinen insgesamt plausibel. So zeigt sich beispielsweise, dass Spieler mit einer höheren Anzahl an absolvierten Spielen im Durchschnitt mehr Tore erzielen, was intuitiv nachvollziehbar ist.
+
+Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Spielergewichts an den Rändern deutlich breiter werden. Dies ist darauf zurückzuführen, dass in diesen Extrembereichen weniger Beobachtungen vorliegen, was zu einer höheren Unsicherheit der Schätzung führt.
+
+Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
+
+
+```{r}
+#| echo: false
+#| warninig: false
+# Kategoriale Variablen kodieren
+
+nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
+
+
+# Funktion: Heatmap mit ggplot2
+plot_heatmap <- function(cor_matrix, title = "Heatmap") {
+  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
+  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = round(value, 2)), size = 3) +
+    scale_fill_gradient2(
+      low = "blue", mid = "white", high = "red",
+      midpoint = 0, limit = c(-1,1),
+      name = "Korrelation"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
+      axis.title.x = element_blank(),
+      axis.title.y = element_blank()
+    ) +
+    ggtitle(title)
+}
+
+# Spearman-Korrelation für alle Spieler (inkl. Position)
+cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
+plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
+
+# Pearson-Korrelation pro Position (nur numerische Variablen)
+numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
+
+pearson_long <- player_stats %>%
+  select(primaryPosition, all_of(numeric_vars)) %>%
+  group_by(primaryPosition) %>%
+  group_modify(~ {
+    cor_mat <- cor(.x,
+      method = "pearson",
+      use = "complete.obs"
+    )
+    melt(cor_mat)
+  }) %>%
+  ungroup()
+
+# Facet-Heatmap plotten
+ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(value, 2)), size = 3) +
+  scale_fill_gradient2(
+    low = "blue", mid = "white", high = "red",
+    midpoint = 0, limit = c(-1, 1),
+    name = "Korrelation"
+  ) +
+  facet_wrap(~ primaryPosition) +
+  theme_minimal() +
+  theme(
+    base_size = 5,
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank()
+  ) +
+  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+
+```
+
+Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+
+Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+
+Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+
+```{r}
+
+#Boxplot Tore nach Position für Lasse ;)
+final_data %>%
+  filter(primaryPosition != "G") %>%
+  ggplot(aes(x = primaryPosition, y = goals)) +
+  geom_boxplot(outlier.alpha = 0.4) +
+  geom_jitter(width = 0.15, alpha = 0.3) +
+  labs(
+    title = "Verteilung der Tore nach Position",
+    x = "Position",
+    y = "Tore"
+  ) +
+  theme_minimal()
+
+```
+
+# Statistische Methoden
+
+## Einfaktorielle Varianzanalyse
+
+
+```{r}
+#| echo: false
+#| message: false
+
+# erstmal deskriptive statistik und boxplots von flo
+
+```
+
+Analyse: Einfluss der Position auf die Toranzahl
+
+Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Das wollen wir im folgenden überprüfen. Dafür wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
+
+1. Normalverteilung der Residuen:
+  Die Fehler des Modells müssen normalverteilt sein.
+
+2. Homogenität der Varianzen:
+  Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
+  
+Im best-case ist beides gegeben und wir können eine einfache ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
+
+Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
+
+```{r}
+#| echo: false
+#| message: false
+
+# Visuelle Prüfung Normalverteilung der Residuen
+model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
+
+plot(model_qq, which = 2) # ergebnis plotten
+
+# bei so großem datensatz anova sehr robust vgl. S.490 oben
+
+```
+
+Interpretation der Ergebnisse:
+
+Die gestrichelte Gerade zeigt eine Normalverteilung an. Zwei Dinge lassen sich hier klar erkennen:
+
+Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass es keine negativen Tore gibt. Es werden minimal 0 Tore geschossen.
+
+Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. Die Zahlen, die an diesen Datenpunkten stehen verweisen auf die Ausreißer (Toptorjäger).
+
+
+```{r}
+#| echo: false
+ausreisser_index <- c(773, 1564, 449) 
+player_stats[ausreisser_index, ]
+```
+
+Die Ausreißer sind von unten nach oben: Steven Stamkos, Auston Matthews, Alex Ovechkin. 
+
+Das bestätigt uns, dass der Plot funktioniert! Bei den Drei handelt es sich nämlich um die absolute Torjäger Elite. Alex Ovechkin zum Beispiel hat die meisten Tore in der NHL-Geschichte.
+
+Die schlechte Nachricht ist also: Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine ANOVA gegenüber der "Nicht-Normalverteilung" robust.
+
+Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
+Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
+
+```{r}
+#| echo: false
+#| message: false
+
+# hardcheck Varianzhomogenität
+# Levene-Test für Varianzhomogenität
+library(car)
+levene_res <- leveneTest(avg_goals ~ primaryPosition, data = player_stats)
+print(levene_res)
+# Wenn p > 0.05, ist die Varianz gleich
+```
+
+Was hier ausgespuckt wird, ist auf den ersten Blick nicht ganz einleuchtend. Für
+unsere Zwecke müssen wir uns aber nur auf "Pr(>F)" (der p-Wert) konzentrieren.
+Dieser ist < 2.2e-16 (numerisch Null) also insbesondere kleiner 0.05. Also ist die
+Varianzhomogenität verletzt. Hier können wir nicht über die Datengröße
+argumentieren, wir führen also eine Welch-Anova durch.
+
+Die Welch ANOVA prüft, ob sich die Mittelwerte der Torquoten zwischen den
+verschiedenen Spielpositionen systematisch unterscheiden. Im Gegensatz zu
+Standardverfahren berücksichtigt sie dabei mathematisch, dass die Gruppen sehr
+unterschiedliche Streuungen aufweisen können – etwa wenn Top-Scorer die Varianz bei
+den Stürmern massiv erhöhen. Durch eine spezielle Gewichtung dieser Varianzen und
+eine Anpassung der Freiheitsgrade liefert der Test ein robustes Ergebnis, das nicht
+durch extreme Einzelbeobachtungen oder ungleiche Gruppengrößen verfälscht wird.
+
+Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore.
+
+```{r}
+#| echo: false
+#| message: false
+
+# Welch-ANOVA
+welch_result <- oneway.test(avg_goals ~ primaryPosition, data =
+  player_stats,var.equal = FALSE)
+print(welch_result)
+
+```
+
+Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler
+Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht
+dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
+Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
+auf den Torerfolg hindeutet.
+
+Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
+jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
+post-hoc einen Games-Howell-Test durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
+
+```{r}
+#| echo: false
+#| message: false
+
+library(rstatix)
+
+gh_ergebnisse <- player_stats %>%
+  games_howell_test(avg_goals ~ primaryPosition)
+
+print(gh_ergebnisse)
+```
+
+Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
+drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen
+Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt.
+Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu
+erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis
+harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
+
+... (hier vielleicht noch Plot zum visualisieren)
+
+```{r}
+#| echo: false
+#| message: false
+
+# Quellen: 
+# ANOVA Buch Kapitel 13 ab S.529
+# "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
+#YouTube: Dr. Joshua Paul Steimel
+# Tukey Verweis bei Seite 549
+
+# Visualisierung der Unterschiede
+```
+
+
+
+## Multiple Lineare Regression.
+### Erklärung des Modells
+Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den Einfluss mehrerer unabhängiger Variablen (wie Schüsse, Eiszeit, Position) gleichzeitig auf eine abhängige Variable (Tore) zu analysieren. Der große Vorteil gegenüber einfachen Korrelationen ist, dass wir den isolierten Effekt einer Variable schätzen können, während die anderen Einflussfaktoren rechnerisch konstant gehalten werden (Ceteris Paribus). Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben:
+$$Goals_i = \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i + \beta_4 \cdot Weight_i + \beta_5 \cdot Position_i + \epsilon_i$$
+Hierbei repräsentiert $\beta_0$ den Achsenabschnitt (Intercept) und $\beta_1$ bis $\beta_5$ die sogenannten Regressionskoeffizienten. 
+Der Fehlerterm $\epsilon_i$ repräsentiert die stochastische Störgröße. Sie fängt alle Einflüsse auf den Torerfolg ab, die nicht durch unsere Variablen erklärt werden, sowie den reinen Zufall. Wir nehmen für das Modell theoretisch an, dass dieser Fehlerterm normalverteilt ist mit einem Erwartungswert von Null ($\epsilon_i \sim N(0, \sigma^2)$).
+
+Wir führen die Analyse auf zwei Ebenen durch:
+
+Modell A (Spiel-Ebene): Analyse jedes einzelnen Spielereinsatzes. Hierbei betrachten wir die unmittelbare Leistung in einem Spiel.
+
+Modell B (Spieler-Ebene): Analyse der durchschnittlichen Saisonleistung pro Spieler (aggregierte Daten). Dies reduziert zufällige Schwankungen einzelner Spiele.
+
+Voraussetzungen des Modells:
+Damit die Ergebnisse der Regression (insbesondere die p-Werte und Konfidenzintervalle) gültig sind, müssen theoretisch vier zentrale Annahmen erfüllt sein (Gauss-Markov-Annahmen):
+
+1) Linearität: Es besteht ein linearer Zusammenhang zwischen den unabhängigen Variablen und der abhängigen Variable.
+
+2) Unabhängigkeit der Fehler: Die Residuen (Fehler) dürfen nicht miteinander korrelieren (keine Clusterbildung).
+
+3) Homoskedastizität: Die Varianz der Fehler sollte über den gesamten Wertebereich konstant sein.
+
+4) Normalverteilung der Fehler: Die Residuen sollten annähernd normalverteilt sein.
+
+Wir überprüfen diese Annahmen in Abschnitt 4 mithilfe grafischer Diagnosetools (Residual-Plots und Q-Q-Plots).
+
+```{r}
+#| label: berechnung-modelle
+#| include: false
+
+# Hier berechnen wir beide Modelle im Hintergrund, damit wir sie gleich nutzen können.
+
+# Modell 1 (Spielebene)
+mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
+
+# Modell 2 (Spielerebene)
+mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
+
+```
+
+### Determinanten der Torausbeute
+Während die Varianzanalyse (siehe X.X) zeigte, dass sich Positionen unterscheiden, quantifiziert die Regressionsanalyse, welche Faktoren (wie Schüsse oder Eiszeit) diesen Unterschied treiben.
+
+#### Modell 1: Analyse auf Spielebene
+
+Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert hochsignifikante Ergebnisse für alle leistungsbezogenen Variablen ($p < 0.001$). Der Koeffizienten-Plot (Abb. XYZ) verdeutlicht die Effektstärken:
+
+1) Schussvolumen: Die Variable shots ist der stärkste positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
+
+2) Physisches Spiel: Interessanterweise korreliert die Anzahl der Hits negativ mit dem Torerfolg ($\beta \approx -0.006$). Dies stützt die Hypothese, dass physisches Spiel primär in der Defensive (ohne Puckbesitz) stattfindet.
+
+3) Gewicht: Das Körpergewicht (weight_kg) zeigt keinen signifikanten Einfluss ($p > 0.05$). Masse allein korreliert nicht mit Torgefahr.
+
+Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies ist bei der Modellierung einzelner Ereignisse im Sport zu erwarten, da der Ausgang eines einzelnen Spiels stark von Zufallskomponenten beeinflusst wird, die nicht durch die unabhängigen Variablen erklärt werden können.
+
+
+```{r}
+#| label: plots-modell-1
+#| echo: false
+#| warning: false
+#| fig-cap: "Analyse auf Spielebene: Links der Zusammenhang SchüsseTore, Rechts die Koeffizienten."
+#| fig-width: 14
+#| fig-height: 6
+#| out-width: "100%"
+
+
+# Plot 1: Boxplot
+p1 <- ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
+  geom_boxplot(alpha = 0.7, show.legend = TRUE) + 
+  labs(
+    title = "Schüsse vs. Tore",
+    x = "Erzielte Tore",
+    y = "Schüsse"
+  ) +
+  theme_minimal()
+
+# Plot 2: Koeffizienten
+p2 <- tidy(mlr_M, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  ggplot(aes(x = estimate, y = reorder(term, estimate))) +
+  # 0 rausnehmen
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
+  #Fehlerbalken, Konfidenz
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray20") +
+  #Schätzwerte als Punkte
+  geom_point(size = 3, color = "darkblue") +
+  labs(
+    title = "Effektstärke (Modell 1)",
+    x = "Beta-Koeffizienten",
+    y = ""
+    ) +
+  theme_minimal()
+
+p1 + p2
+```
+
+
+```{r}
+#| label: tabelle-modell-1
+#| echo: false
+
+tidy(mlr_M) %>%
+  select(term, estimate, p.value) %>%
+   mutate(term = case_when(
+    term == "timeOnIce" ~ "Eiszeit (min)",
+    term == "shots" ~ "Schüsse",
+    term == "weight_kg" ~ "Gewicht (kg)",
+    term == "hits" ~ "Hits",
+    TRUE ~ term # alle anderen behalten
+  )) %>%
+  mutate(across(where(is.numeric), \(x) round(x,6))) %>% # Rundung
+  kable(caption = "Tabelle 1: Ergebnisse der Regression auf Spielebene")
+
+```
+
+Das Modell auf Spielebene ($N \approx 547.000$) zeigt hochsignifikante Zusammenhänge ($p < 0.001$): Während jeder zusätzliche Torschuss (shots, $\beta \approx 0.087$) die Erfolgswahrscheinlichkeit erhöht, korreliert physisches Spiel (hits) negativ mit dem Torerfolg.
+
+#### Modell 2: Analyse auf Spielebene
+
+Durch die Aggregation auf Durchschnittswerte pro Spieler wird die Varianz stabilisiert.
+
+Das Bestimmtheitsmaß steigt drastisch auf $R^2 = 0.79$.
+
+Das bedeutet: Während wir ein einzelnes Tor kaum vorhersagen können, lässt sich die langfristige Leistungsstärke eines Spielers zu einem großen Teil durch seine Schussfrequenz, Eiszeit und Position erklären.
+Der Vergleich der Koeffizienten-Plots zeigt zwar, dass die Konfidenzintervalle im aggregierten Model aufgrund der deutlich reduzierten Stichprobengröße ($N_{Spieler} \ll N_{Spiele}$) erwartungsgemäß breiter ausfallen.
+Dennoch bleiben die Effekte signifikant und bestätigen die Kernaussage von Modell 1: Aktivität (Schüsse/Eiszeit) ist der entscheidende Treiber, während die Physis (Hits/Gewicht) eine untergeordnete oder sogar negative Rolle spielt.
+
+
+```{r}
+#| label: plots-modell-2
+#| echo: false
+#| warning: false
+#| fig-cap: "Analyse auf Spielerebene (Aggregiert)"
+#| fig-width: 14
+#| fig-height: 6
+#| out-width: "100%"
+
+
+# Plot 1: Scatterplot
+p3 <- ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosition)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Schüsse vs. Tore (Ø)",
+    x = "Ø Schüsse",
+    y = "Ø Tore"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+
+# Plot 2: Koeffizienten
+p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
+  geom_point(size = 3, color = "darkblue") + 
+  geom_errorbarh(height = 0.2, color = "gray20") +
+  labs(
+    title = "Effektstärken (Modell 2)",
+    x = "Beta-Koeffizienten",
+    y = ""
+  ) +
+  theme_minimal()
+
+p3 + p4
+```
+
+
+```{r}
+#| label: tabelle-modell-2
+#| echo: false
+
+tidy(mlr_M2) %>%
+  select(term, estimate, p.value) %>%
+  mutate(term = case_when(
+    term == "avg_timeOnIce_min" ~ "Eiszeit (min)",
+    term == "avg_shots" ~ "Schüsse (Ø)",
+    term == "weight_kg" ~ "Gewicht (kg)",
+    term == "avg_hits" ~ "Hits (Ø)",
+    TRUE ~ term # alle anderen behalten
+  )) %>%
+  mutate(across(where(is.numeric), \(x) round(x,6))) %>%
+  kable(caption = "Tabelle 2: Ergebnisse der Regression auf Spielerebene")
+```
+
+Durch die Aggregation auf den Durchschnittsspieler steigt die Erklärkraft des Modells massiv an ($R^2 = 0.79$). Die Schussfrequenz (Schüsse (Ø)) bestätigt sich hierbei als der dominante Prädiktor für die langfristige Leistungsstärke eines Spielers.
+
+
+# Ergebnisse und Schlussfolgerungen
+## Levin 2. / Marius ...
+
+Diagnose Plots / Kritische Validierung
+
+```{r}
+#| label: diagnose-modell-1
+#| echo: false
+#| fig-cap: "Diagnose-Plots für Modell 1 (Spielebene). Links: Linearität, Rechts: Normalverteilung (Q-Q)."
+#| layout-ncol: 2
+#| warning: false
+
+# Wir nutzen hier nur 2 Plots, da Scale-Location bei diskreten Daten schwer lesbar ist
+plot(mlr_M, which = 1) # Residuals vs Fitted
+plot(mlr_M, which = 2) # Normal Q-Q
+
+```
+
+
+```{r}
+#| label: diagnose-plots
+#| echo: false
+#| fig-cap: "Modelldiagnose für Modell 2 (Linearität, Normalverteilung, Homoskedastizität)"
+#| fig-height: 6
+
+# Wir teilen das Bild in 4 Bereiche
+par(mfrow = c(2, 2))
+plot(mlr_M2)
+par(mfrow = c(1, 1))
+```
 
 
 # Ergebnisse und Schlussfolgerungen
