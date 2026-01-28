@@ -100,9 +100,6 @@ Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregiert
 
 ```{r}
 #| echo: false
-<<<<<<< HEAD
-  str(player_stats)
-=======
 
 player_stats %>%
   slice_head(n = 5) %>%
@@ -116,7 +113,6 @@ player_stats %>%
     )
   )
 
->>>>>>> main
 ```
 
 # Explorative Datenanalyse
