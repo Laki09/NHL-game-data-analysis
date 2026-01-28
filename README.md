@@ -1,15 +1,2 @@
-# Analyse des Zusammenhangs zwischen Torerfolg, Spielercharakteristika und Position in der NHL.
-
-## Einleitung
-
-
-## Explorative Datenanalyse
-
-
-## Methoden
-
-
-## Ergebnisse und Schlussfolgerungen
-
-
-### Referenzen
+# Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL.
+Ist die reine Anzahl der Schüsse der entscheidende Prädiktor für den Torerfolg, oder spielen physische Merkmale und die Position eine moderierende Rolle?

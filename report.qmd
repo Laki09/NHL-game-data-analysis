@@ -1,5 +1,5 @@
 ---
-title: "Analyse des Zusammenhangs zwischen Torerfolg, Spielercharakteristika und Position in der NHL."
+title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
 author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
 format: 
   pdf:
@@ -10,12 +10,20 @@ format:
 bibliography: referenzen.bib
 ---
 
-
 # Einleitung
-In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
-Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
+In diesem Projekt untersuchen wir, was einen erfolgreichen Torschützen in der NHL ausmacht. Wir wollen herausfinden, ob die Anzahl der Schüsse der wichtigste Faktor für ein Tor ist oder ob auch andere Dinge wie die Körpergröße, das Gewicht oder die Spielposition eine wichtige Rolle spielen.
 
-Dazu nutzen wir den Datensatz "NHL Game Data", der detaillierte Statistiken zu Spielen und Spielern der National Hockey League enthält. Der Datensatz umfasst demografische Informationen, physische Attribute sowie detaillierte Leistungsdaten (Tore, Schüsse, Eiszeit) auf Einzelspielebene.
+Dafür gehen wir in drei Schritten vor:
+
+  1. Zuerst schauen wir uns die Daten allgemein an (Explorative Analyse), um erste Muster zu finden.
+  
+  2. Dann prüfen wir, ob die Spielposition (z. B. Verteidiger vs. Stürmer) einen echten Unterschied bei der Anzahl der Tore macht. Da die Gruppen unterschiedlich stark streuen, nutzen wir dafür einen speziellen Test (den Games-Howell-Test).
+  
+  3. Zum Schluss berechnen wir ein mathematisches Modell (Lineare Regression), um zu sehen, wie stark sich die Tore verändern, wenn man zum Beispiel mehr schießt, aber das Gewicht des Spielers gleich bleibt. Am Ende prüfen wir mit einer Residualanalyse, ob unser Modell die Realität auch sauber abbildet.
+
+## Datengrundlage
+Die Untersuchung basiert auf dem Datensatz „NHL Game Data“ (@kaggledaten_source), welcher über die Plattform Kaggle bezogen wurde. Dieser umfasst detaillierte Spielstatistiken der Saisons 2000/2001 bis 2019/2020. Für die vorliegende Analyse wurden die Tabellen player_info.csv (biometrische Daten) und game_skater_stats.csv (leistungsbezogene Metriken) zusammengeführt, um eine ganzheitliche Betrachtung auf Spielerebene zu ermöglichen.
+
 
 ```{r}
 #| echo: false
@@ -41,7 +49,7 @@ skater_stats <- read_csv("game_skater_stats.csv")
 player_info <- read_csv("player_info.csv")
 ```
 
-# Datenbereinigung
+## Datenbereinigung
 
 Im nächsten Schritt erfolgt die Bereinigung der Daten, um eine konsistente und gut analysierbare Datengrundlage zu schaffen. Zunächst wählen wir ausschließlich die für die Analyse relevanten Variablen aus. Dazu zählen unter anderem die Spielerposition, offensive Kennzahlen wie Tore und Schüsse, physische Merkmale sowie die durchschnittliche Eiszeit.
 
@@ -62,7 +70,7 @@ final_data <- data_merged %>%
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
   drop_na()
-
+# bla
 ```
 
 
@@ -90,15 +98,30 @@ player_stats <- final_data %>%
   ) %>%
   
   ungroup() %>%
-  filter(games_played >= 15) # mindest Anzahl an Spielen
-
+  filter(games_played >= 15) %>% # mindest Anzahl an Spielen
+  filter(avg_timeOnIce_min >= 5) # Spieler sollten mindestens einmal pro Spiel auf dem Eis stehen
 ```
 
 
-Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse.
+
+Der so aufbereitete Datensatz enthält nun eine Zeile pro Spieler mit aggregierten Leistungs- und Körpermerkmalen und bildet die Grundlage für die explorative Datenanalyse. Der Datensatz umfasst `r nrow(player_stats)` Beobachtungen.
+
 
 ```{r}
-  str(player_stats)
+#| echo: false
+
+player_stats %>%
+  slice_head(n = 5) %>%
+  kable(
+    caption = "Finaler Spielerdatensatz",
+    digits = 2,
+    col.names = c(
+      "Spieler-ID", "Position", "Spiele",
+      "Ø Tore", "Ø Schüsse", "Ø Hits",
+      "Ø Eiszeit (Min)", "Gewicht (kg)", "Größe (cm)"
+    )
+  )
+
 ```
 
 # Explorative Datenanalyse
@@ -168,38 +191,15 @@ Ebenso ist zu erkennen, dass die Konfidenzintervalle im Plot zum Einfluss des Sp
 
 Besonders interessant ist der Zusammenhang zwischen durchschnittlicher Eiszeit und Torquote. Der dargestellte Verlauf weist auf einen Anstieg der Torquote bis zu einem Maximum bei etwa 900 Sekunden Spielzeit hin, gefolgt von einem deutlichen Rückgang. Dieser nichtlineare Zusammenhang legt nahe, dass der Einfluss der Eiszeit auf die Torerzielung genauer untersucht werden sollte.
 
+Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekommen, werden wir nun eine Heatmap der Korrelationsmatrix aller möglichen numerischen Variablen plotten. Da lediglich die Position eine kategoriale Variable ist, plotten wir die Heatmaps zunächst für jede Position separat. Dabei können wir die Pearson-Korrelation verwenden, welche Hinweise auf einen linearen Zusammenhang zwischen jeweils zwei numerischen Variablen liefert. Ein Wert von +1 entspricht dabei einem perfekten positiven linearen Zusammenhang, ein Wert von -1 einem negativen. Ein Wert von 0 deutet auf keinerlei Linearität hin. 
 
 ```{r}
 #| echo: false
-#| warninig: false
-# Kategoriale Variablen kodieren
+#| warning: false
 
+# Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
 
-
-# Funktion: Heatmap mit ggplot2
-plot_heatmap <- function(cor_matrix, title = "Heatmap") {
-  cor_nhl <- melt(cor_matrix)  # Matrix in langes Format
-  ggplot(cor_nhl, aes(x = Var1, y = Var2, fill = value)) +
-    geom_tile(color = "white") +
-    geom_text(aes(label = round(value, 2)), size = 3) +
-    scale_fill_gradient2(
-      low = "blue", mid = "white", high = "red",
-      midpoint = 0, limit = c(-1,1),
-      name = "Korrelation"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(angle = 45, vjust = 1, hjust = 1),
-      axis.title.x = element_blank(),
-      axis.title.y = element_blank()
-    ) +
-    ggtitle(title)
-}
-
-# Spearman-Korrelation für alle Spieler (inkl. Position)
-cor_spearman_all <- cor(nhl_corr_num, method = "spearman", use = "complete.obs")
-plot_heatmap(cor_spearman_all, title = "Spearman Heatmap – Alle Spieler")
 
 # Pearson-Korrelation pro Position (nur numerische Variablen)
 numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
@@ -219,7 +219,7 @@ pearson_long <- player_stats %>%
 # Facet-Heatmap plotten
 ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(value, 2)), size = 3) +
+  geom_text(aes(label = round(value, 2)), size = 2) +
   scale_fill_gradient2(
     low = "blue", mid = "white", high = "red",
     midpoint = 0, limit = c(-1, 1),
@@ -229,32 +229,35 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   theme_minimal() +
   theme(
     base_size = 5,
-    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.x = element_text(size = 6, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 6),
     axis.title.x = element_blank(),
     axis.title.y = element_blank()
   ) +
-  ggtitle("Pearson-Korrelations-Heatmaps nach Position")
+  ggtitle("Korrelations-Heatmaps nach Position")
 
 ```
 
-Pearson-Korrelation wurde nur auf numerische Variablen angewendet. Für kategoriale bzw. codierte Variablen wurde Spearman-Korrelation verwendet, da sie auf Rängen basiert und somit die Reihenfolge der Werte berücksichtigt, ohne dass die numerische Codierung eine falsche metrische Beziehung impliziert.
+Einige triviale Korrelationen, wie die zwischen Körpergröße und Gewicht oder abgegebenen Schüssen und erzielten Toren, zeigen nochmals auf, dass die erhobenen Daten sehr plausibel sind und der Plot sinnvoll ist. 
 
-Spearman-Rangkorrelation wurde für alle Spieler berechnet, inklusive der codierten kategorialen Variablen, da nur die Rangordnung relevant ist.
+Neben weiteren interessanten und durchaus logisch nachvollziehbaren Zusammenhängen, die sich der Heatmap entnehmen lassen, stechen insbesondere die Unterschiede in den Korrelationen zwischen den durchschnittlich erzielten Toren und den übrigen Datenwerten in Abhängigkeit von den verschiedenen Positionen hervor. 
 
-Pearson-Korrelation wurde nur für numerische Variablen pro Position berechnet, um lineare Zusammenhänge zu untersuchen.
+Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch obige Wahl der Visualisierung noch nicht abgebildet werden konnte, geschieht dies nun anhand eines Boxplots: 
 
 ```{r}
+#| echo: false
+#| warning: false
 
 #Boxplot Tore nach Position für Lasse ;)
-final_data %>%
+player_stats %>%
   filter(primaryPosition != "G") %>%
-  ggplot(aes(x = primaryPosition, y = goals)) +
+  ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
   geom_boxplot(outlier.alpha = 0.4) +
   geom_jitter(width = 0.15, alpha = 0.3) +
   labs(
     title = "Verteilung der Tore nach Position",
     x = "Position",
-    y = "Tore"
+    y = "Durchschnittliche Tore pro Spiel"
   ) +
   theme_minimal()
 
@@ -262,20 +265,9 @@ final_data %>%
 
 # Statistische Methoden
 
-## Einfaktorielle Varianzanalyse
+## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
-
-```{r}
-#| echo: false
-#| message: false
-
-# erstmal deskriptive statistik und boxplots von flo
-
-```
-
-Analyse: Einfluss der Position auf die Toranzahl
-
-Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Das wollen wir im folgenden überprüfen. Dafür wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
+Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
 
 1. Normalverteilung der Residuen:
   Die Fehler des Modells müssen normalverteilt sein.
@@ -283,9 +275,12 @@ Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Ein
 2. Homogenität der Varianzen:
   Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
   
-Im best-case ist beides gegeben und wir können eine einfache ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
+Im best-case ist beides gegeben und wir können eine Standard ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
 
-Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
+### Überprüfung der Annahmen
+
+Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir
+vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilung.
 
 ```{r}
 #| echo: false
@@ -294,32 +289,26 @@ Die Normalverteilungsannahme überprüfen wir visuell mit einem Q-Q-Plot. Wir ve
 # Visuelle Prüfung Normalverteilung der Residuen
 model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
 
-plot(model_qq, which = 2) # ergebnis plotten
+# par() um globale textgröße zu senken (nur für diesen Plot)
+op <- par(cex.main = 0.8, cex.lab = 0.8, cex.axis = 0.7)
+
+plot(model_qq, which = 2, title, "QQ_Residuen", caption = "", sub = "")
+
+par(op) # setzt Grafik-Einstellungen wieder zurück
 
 # bei so großem datensatz anova sehr robust vgl. S.490 oben
 
 ```
 
-Interpretation der Ergebnisse:
-
 Die gestrichelte Gerade zeigt eine Normalverteilung an. Zwei Dinge lassen sich hier klar erkennen:
 
-Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass es keine negativen Tore gibt. Es werden minimal 0 Tore geschossen.
+Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten Boden. Das lässt sich damit erklären, dass minimal 0 Tore geschossen werden.
 
-Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. Die Zahlen, die an diesen Datenpunkten stehen verweisen auf die Ausreißer (Toptorjäger).
+Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. 
 
-
-```{r}
-#| echo: false
-ausreisser_index <- c(773, 1564, 449) 
-player_stats[ausreisser_index, ]
-```
-
-Die Ausreißer sind von unten nach oben: Steven Stamkos, Auston Matthews, Alex Ovechkin. 
-
-Das bestätigt uns, dass der Plot funktioniert! Bei den Drei handelt es sich nämlich um die absolute Torjäger Elite. Alex Ovechkin zum Beispiel hat die meisten Tore in der NHL-Geschichte.
-
-Die schlechte Nachricht ist also: Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine ANOVA gegenüber der "Nicht-Normalverteilung" robust.
+Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der
+enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine
+ANOVA gegenüber der “Nicht-Normalverteilung” robust
 
 Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
 Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
@@ -332,15 +321,22 @@ Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
 # Levene-Test für Varianzhomogenität
 library(car)
 levene_res <- leveneTest(avg_goals ~ primaryPosition, data = player_stats)
-print(levene_res)
+
+# nur p- und F-Wert wichtig
+f_val_levene <- round(levene_res$`F value`[1], 2)
+p_val_levene <- format.pval(levene_res$`Pr(>F)`[1], eps = 0.001)
+
+cat(paste0("Ergebnis Levene-Test: F = ", f_val_levene, ", p = ", p_val_levene))
+
 # Wenn p > 0.05, ist die Varianz gleich
 ```
 
-Was hier ausgespuckt wird, ist auf den ersten Blick nicht ganz einleuchtend. Für
-unsere Zwecke müssen wir uns aber nur auf "Pr(>F)" (der p-Wert) konzentrieren.
-Dieser ist < 2.2e-16 (numerisch Null) also insbesondere kleiner 0.05. Also ist die
-Varianzhomogenität verletzt. Hier können wir nicht über die Datengröße
-argumentieren, wir führen also eine Welch-Anova durch.
+Der p wert ist `r p_val_levene` (numerisch Null) also muss unsere Nullhypothese, dass die
+Varianzen homogen sind, verworfen werden. Der hohe F-Wert (`r f_val_levene`) untermalt dass die
+Positionen sehr unterschiedliche Varianzen haben.Hier können wir nicht über die
+Datengröße argumentieren, wir führen also eine Welch-Anova durch.
+
+### Durchführung der Varianzanalyse und Auswertung
 
 Die Welch ANOVA prüft, ob sich die Mittelwerte der Torquoten zwischen den
 verschiedenen Spielpositionen systematisch unterscheiden. Im Gegensatz zu
@@ -359,12 +355,16 @@ Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore.
 # Welch-ANOVA
 welch_result <- oneway.test(avg_goals ~ primaryPosition, data =
   player_stats,var.equal = FALSE)
-print(welch_result)
 
+# Wieder nur F- und p-Wert wichtig
+f_val_welch <- round(welch_result$statistic, 2)
+p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
+
+cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
-Der p-Wert < 2e-16 (numerisch Null) belegt, dass die Nullhypothese mit maximaler
-Sicherheit verworfen werden kann. Der beachtliche F-Wert von 247,87 unterstreicht
+Der p-Wert `r p_val_welch` belegt, dass die Nullhypothese mit maximaler
+Sicherheit verworfen werden kann. Der beachtliche F-Wert von `r f_val_welch` unterstreicht
 dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
 Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
 auf den Torerfolg hindeutet.
@@ -381,32 +381,49 @@ library(rstatix)
 
 gh_ergebnisse <- player_stats %>%
   games_howell_test(avg_goals ~ primaryPosition)
+```
 
-print(gh_ergebnisse)
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig.height: 5
+#| fig.width: 8
+
+# flo hier bitte gh_ergebnisse plotten :)
+
+# Visualisierung der Differenzen
+ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.8) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Games-Howell Post-hoc Test",
+    subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
+    x = "Mittelwertdifferenz (avg_goals)",
+    y = "Vergleich"
+  ) +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 10))
 ```
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
 drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwischen
-Verteidigern und Stürmern. In der Spalte "p-adj" wird die Signifikanz angezeigt.
-Zahlen < 0.05 bedeuten dass die Unterschiede (zu mind. 95%) nicht durch Zufall zu
-erklären sind, während größere Zahlen eher auf Rauschen schließen. Dieses Ergebnis
-harmoniert perfekt, mit den zu Anfang gezeigten Boxplots.
-
-... (hier vielleicht noch Plot zum visualisieren)
+Verteidigern und Stürmern. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang
+gezeigten Boxplots.
 
 ```{r}
 #| echo: false
 #| message: false
 
 # Quellen: 
-# ANOVA Buch Kapitel 13 ab S.529
+# ANOVA Buch Kapitel 13 ab S.529 erklärt, Annahmen Seite 535, 536ff
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
-#YouTube: Dr. Joshua Paul Steimel
+# YouTube: Dr. Joshua Paul Steimel
 # Tukey Verweis bei Seite 549
 
 # Visualisierung der Unterschiede
 ```
-
 
 
 ## Multiple Lineare Regression.
@@ -599,40 +616,94 @@ Durch die Aggregation auf den Durchschnittsspieler steigt die Erklärkraft des M
 
 
 # Ergebnisse und Schlussfolgerungen
-## Levin 2. / Marius ...
-
-Diagnose Plots / Kritische Validierung
-
-```{r}
-#| label: diagnose-modell-1
-#| echo: false
-#| fig-cap: "Diagnose-Plots für Modell 1 (Spielebene). Links: Linearität, Rechts: Normalverteilung (Q-Q)."
-#| layout-ncol: 2
-#| warning: false
-
-# Wir nutzen hier nur 2 Plots, da Scale-Location bei diskreten Daten schwer lesbar ist
-plot(mlr_M, which = 1) # Residuals vs Fitted
-plot(mlr_M, which = 2) # Normal Q-Q
-
-```
-
-
-```{r}
-#| label: diagnose-plots
-#| echo: false
-#| fig-cap: "Modelldiagnose für Modell 2 (Linearität, Normalverteilung, Homoskedastizität)"
-#| fig-height: 6
-
-# Wir teilen das Bild in 4 Bereiche
-par(mfrow = c(2, 2))
-plot(mlr_M2)
-par(mfrow = c(1, 1))
-```
-
-
 ## Marius
 
 
+Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
+Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 
+also der Konstanz der Fehlerstreuung über den gesamten Wertebereich der Vorhersagen.
+
+```{r}
+#| echo: false
+augment(mlr_M) %>%
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.4) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(
+    title = "Residuals vs Fitted",
+    subtitle = "Linearität und Homoskedastizität"
+  ) +
+  theme_minimal()
+```
+Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schräg verlaufender Linien,
+was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
+Es ist eine zunehmende Streuung der Residuen bei größeren vorhergesagten Werten erkennbar.
+Dies verletzt die Homoskedastizitätsannahme. Die Eignung eines linearen Regressionsmodells ist für diese Fragestellung also eingeschränkt.
+Beispielsweise wäre eine Poisson-Regression angemessener.
+
+Es wird die Verteilungsannahme der Fehlerterme untersucht.
+Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
+Der Quantil-Quantli-Plot dient der Identifikation von systemischen Abweichungen von der Annahma der Normalverteilung.
+Diese ist insbesondere für Inferenzverfahren (Konfidenzintevalle und Hypothesentests) relevant.
+```{r}
+#| echo: false
+augment(mlr_M) %>%
+  ggplot(aes(sample = .std.resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red") +
+  labs(title = "Q-Q-Plot der Residuen") +
+  theme_minimal()
+```
+
+Es zeigen sich deutliche systematische Abweichungen von der theoretischen Normalverteilung in den Randbereichen.
+Die Residuen folgen der roten Linie nur im zentralen Bereich annähernd. Die meisten Beobachtungen liegen bei kleinen Werten.
+Die Struktur verletzt die Normalverteilungsannahme der Fehlerterme.
+Aussagen auf Basis des linearen Regressionsmodells sinid also nur eingeschränkt interpretierbar.
+
+```{r}
+#| echo: false
+augment(mlr_M2) %>%
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.4) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  labs(
+    title = "Residuals vs Fitted",
+    subtitle = "Linearität und Homoskedastizität"
+  ) +
+  theme_minimal()
+```
+
+Der Residual-vs-Fitted-Plot zeigt im Vergleich zum vorherigen Modell keine parallelen Linien.
+Das deutet auf eine bessere Modellanpassung hin. Weiterhin ist eine Zunahme der Streuung bei größeren vorhergesagten Werten zu erkennen.
+Die Heteroskedastizität konnte also nicht vollständig eliminiert werden.
+
+
+Im Folgenden der QQ-Plot der aggregierten Daten
+
+```{r}
+#| echo: false
+augment(mlr_M2) %>%
+  ggplot(aes(sample = .std.resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red") +
+  labs(title = "Q-Q-Plot der Residuen") +
+  theme_minimal()
+```
+Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
+Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
+Der rechte Rand deutet auf vereinzelte Extremwerte hin, jedoch nicht wie im anderen Modell.
+Die Annahme unabhängiger Residuen erscheint plausibel, da die Analyse auf spielerbezogenen Durchschnittswerten basiert.
+Der Umstand, dass ein Spieler der in Vergangenheit gute Leistungen erbracht hat diese auch in Zukunft zeigen wird,
+wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spieler berücksichtigt.
+
+
+
+Der Blick auf aktuelle Hockey-Analytics zeigt, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden.
+Eishockey ist im Vergleich zu anderen Sportarten Trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
+Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen.
+Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
+Angesichts rasant steigender Franchise Bewertungen und wachsender Profitabilität ist die NHL längst nicht mehr nur ein Sport, sondern ein Milliardenökosystem,
+in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben.
 
 # Literaturverzeichnis {.unnumbered}
 
