@@ -10,12 +10,20 @@ format:
 bibliography: referenzen.bib
 ---
 
-(@kaggledaten_source, @stat_skript_source, @pennstate_residuals_source, @ford_qqplots_source, @grossesBuch)
-#Torerfolg ist unabghängig
 # Einleitung
-In diesem Projekt werden wir den Zusammenhang zwischen Mortalität, Behandlungsmethoden und Patientencharakteristika bei Krebspatienten durch verschiedene Statistische Methoden analysieren.
-Dabei konzentrieren wir uns besonders auf [Methoden einfügen]
-Dazu nutzen wir den Datensatz "Cancer Patient Data in Denmark" (), den wir auf Kaggle gefunden haben. Die Daten wurden mit dem Computer basierend auf einem Wahrscheinlichkeitsmodell generiert. Der Datensatz beinhaltet demografische Daten, Daten über verschiedene Krebstypen, Daten über Behandlungsmethoden und Daten über den Lebensstil der Personen.
+In diesem Projekt untersuchen wir, was einen erfolgreichen Torschützen in der NHL ausmacht. Wir wollen herausfinden, ob die Anzahl der Schüsse der wichtigste Faktor für ein Tor ist oder ob auch andere Dinge wie die Körpergröße, das Gewicht oder die Spielposition eine wichtige Rolle spielen.
+
+Dafür gehen wir in drei Schritten vor:
+
+  1. Zuerst schauen wir uns die Daten allgemein an (Explorative Analyse), um erste Muster zu finden.
+  
+  2. Dann prüfen wir, ob die Spielposition (z. B. Verteidiger vs. Stürmer) einen echten Unterschied bei der Anzahl der Tore macht. Da die Gruppen unterschiedlich stark streuen, nutzen wir dafür einen speziellen Test (den Games-Howell-Test).
+  
+  3. Zum Schluss berechnen wir ein mathematisches Modell (Lineare Regression), um zu sehen, wie stark sich die Tore verändern, wenn man zum Beispiel mehr schießt, aber das Gewicht des Spielers gleich bleibt. Am Ende prüfen wir mit einer Residualanalyse, ob unser Modell die Realität auch sauber abbildet.
+
+## Datengrundlage
+Die Untersuchung basiert auf dem Datensatz „NHL Game Data“ (@kaggledaten_source), welcher über die Plattform Kaggle bezogen wurde. Dieser umfasst detaillierte Spielstatistiken der Saisons 2000/2001 bis 2019/2020. Für die vorliegende Analyse wurden die Tabellen player_info.csv (biometrische Daten) und game_skater_stats.csv (leistungsbezogene Metriken) zusammengeführt, um eine ganzheitliche Betrachtung auf Spielerebene zu ermöglichen.
+
 
 ```{r}
 #| echo: false
@@ -40,7 +48,7 @@ skater_stats <- read_csv("game_skater_stats.csv")
 player_info <- read_csv("player_info.csv")
 ```
 
-# Datenbereinigung
+## Datenbereinigung
 
 Im nächsten Schritt erfolgt die Bereinigung der Daten, um eine konsistente und gut analysierbare Datengrundlage zu schaffen. Zunächst wählen wir ausschließlich die für die Analyse relevanten Variablen aus. Dazu zählen unter anderem die Spielerposition, offensive Kennzahlen wie Tore und Schüsse, physische Merkmale sowie die durchschnittliche Eiszeit.
 
