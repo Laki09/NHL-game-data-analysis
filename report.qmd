@@ -417,7 +417,7 @@ cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 
 Der extrem niedrige p-Wert `r p_val_welch` liefert starke statistische Evidenz gegen die Nullhypothese, weshalb diese verworfen wird. Der hohe F-Wert von `r f_val_welch` unterstreicht dabei, dass die systematische Varianz zwischen den Spielpositionen die zufällige Streuung innerhalb der Gruppen dominiert. Dies bestätigt einen signifikanten Einfluss der Position auf den Torerfolg.
 
-Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
+Wir wissen jetzt also, dass ein signifikanter Unterschied existiert. Die Frage ist
 jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
 post-hoc einen Games-Howell-Test [@games_howell] durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
 
@@ -696,24 +696,35 @@ tidy(mlr_M2) %>%
 
 # Ergebnisse und Schlussfolgerungen
 
-Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
+Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplots betrachtet. 
 Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 
 also der Konstanz der Fehlerstreuung über den gesamten Wertebereich der Vorhersagen.
 
 ```{r}
 #| echo: false
+#| warning: false
+
 augment(mlr_M) %>%
   sample_frac(0.05) %>%
   ggplot(aes(x = .fitted, y = .resid)) +
-  geom_point(alpha = 0.4) +
+  geom_point(alpha = 0.4, size = 1) + 
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
-    title = "Residuals vs Fitted",
+    title = "Residuen vs. Vorhergesagte Werte",
     subtitle = "Linearität und Homoskedastizität",
-    x = "Fitted Values",
+    x = "Vorhergesagte Werte (Fitted)",
     y = "Residuen"
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    axis.text.x = element_text(size = 6),
+    axis.text.y = element_text(size = 6),
+    axis.title = element_text(size = 8), 
+    strip.text = element_text(size = 8),
+    plot.title = element_text(size = 10),
+    plot.subtitle = element_text(size = 8)
+  )
 ```
 Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schräg verlaufender Linien,
 was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
@@ -723,39 +734,58 @@ Beispielsweise wäre eine Poisson-Regression angemessener(@poisson_regression).
 
 Es wird die Verteilungsannahme der Fehlerterme untersucht.
 Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
-Der Quantil-Quantli-Plot dient der Identifikation von systemischen Abweichungen von der Annahma der Normalverteilung.
-Diese ist insbesondere für Inferenzverfahren (Konfidenzintevalle und Hypothesentests) relevant.
+Der Quantil-Quantil-Plot dient der Identifikation von systemischen Abweichungen von der Annahme der Normalverteilung.
+Diese ist insbesondere für Inferenzverfahren (Konfidenzintervalle und Hypothesentests) relevant.
 ```{r}
 #| echo: false
+#| warning: false
+
 augment(mlr_M) %>%
   sample_frac(0.05) %>%
   ggplot(aes(sample = .std.resid)) +
-  stat_qq() +
+  stat_qq(size = 1, alpha = 0.3) + 
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen",
-       x = "Theoretische Quantile der Normalverteilung",
-       y = "Empirische Quantile der standardisierten Residuen") +
-  theme_minimal()
+  labs(
+    title = "Q-Q-Plot der Residuen",
+    x = "Theoretische Quantile",
+    y = "Standardisierten Residuen"
+  ) +
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 10),
+    axis.title = element_text(size = 8),
+    axis.text = element_text(size = 6)
+  )
 ```
 
 Es zeigen sich deutliche systematische Abweichungen von der theoretischen Normalverteilung in den Randbereichen.
 Die Residuen folgen der roten Linie nur im zentralen Bereich annähernd. Die meisten Beobachtungen liegen bei kleinen Werten.
 Die Struktur verletzt die Normalverteilungsannahme der Fehlerterme.
-Aussagen auf Basis des linearen Regressionsmodells sinid also nur eingeschränkt interpretierbar.
+Aussagen auf Basis des linearen Regressionsmodells sind also nur eingeschränkt interpretierbar.
 
 ```{r}
 #| echo: false
+#| warning: false
+
 augment(mlr_M2) %>%
   ggplot(aes(x = .fitted, y = .resid)) +
   geom_point(alpha = 0.4) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
-    title = "Residuals vs Fitted",
+    title = "Residuen vs. Vorhergesagte Werte",
     subtitle = "Linearität und Homoskedastizität",
-    x = "Fitted Values",
+    x = "Vorhergesagte Werte",
     y = "Residuen"
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 10),
+    plot.subtitle = element_text(size = 8),
+    axis.title = element_text(size = 8),
+    axis.text = element_text(size = 6)
+  )
 ```
 
 Der Residual-vs-Fitted-Plot zeigt im Vergleich zum vorherigen Modell keine parallelen Linien.
@@ -763,18 +793,28 @@ Das deutet auf eine bessere Modellanpassung hin. Weiterhin ist eine Zunahme der 
 Die Heteroskedastizität konnte also nicht vollständig eliminiert werden.
 
 
-Im Folgenden der QQ-Plot der aggregierten Daten
+Im Folgenden der QQ-Plot der aggregierten Daten:
 
 ```{r}
 #| echo: false
+#| warning: false
+
 augment(mlr_M2) %>%
   ggplot(aes(sample = .std.resid)) +
-  stat_qq() +
+  stat_qq(size = 1, alpha = 0.5) +
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen",
-       x = "Theoretische Quantile der Normalverteilung",
-       y = "Empirische Quantile der standardisierten Residuen") +
-  theme_minimal()
+  labs(
+    title = "Q-Q-Plot der Residuen",
+    x = "Theoretische Quantile",
+    y = "Standardisierten Residuen"
+  ) +
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 10),
+    axis.title = element_text(size = 8),
+    axis.text = element_text(size = 6)
+  )
 ```
 Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
 Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
@@ -800,7 +840,10 @@ Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Schussfrequ
 Im weiteren Kontext zeigt der Blick auf aktuelle Hockey-Analytics, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden: Eishockey ist im Vergleich zu anderen Sportarten trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
 Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren, stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen. Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
 
-Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben (@xgoals_nhl, @forecasting_success, @nhl_team_valuation). 
+Unsere Untersuchung hat verdeutlicht, welch enormes analytisches Potenzial der Datensatz der NHL bietet. Es überrascht daher nicht, dass die Liga längst mehr darstellt als einen reinen Sportbetrieb. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität hat sich die NHL zu einem Milliardenökosystem entwickelt, in dem selbst marginale Leistungsunterschiede gravierende sportliche und ökonomische Konsequenzen nach sich ziehen [@xgoals_nhl; @forecasting_success; @nhl_team_valuation].
+
+# Erklärung zu Hilfsmitteln {.unnumbered}
+Für die Erstellung von Teilen des R-Codes sowie zur sprachlichen Überarbeitung und Korrektur einzelner Textpassagen wurden Large Language Models verwendet [@chatgpt; @gemini].
 
 # Literaturverzeichnis {.unnumbered}
 
