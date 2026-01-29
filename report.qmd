@@ -69,12 +69,9 @@ final_data <- data_merged %>%
   filter(primaryPosition != "G") %>%
   mutate(primaryPosition = as.factor(primaryPosition),
          shootsCatches   = as.numeric(as.factor(shootsCatches)),
-
-         # Gewicht in kg 
          weight_kg = round(weight * 0.453592, digits = 1)
   ) %>%
   drop_na()
-# bla
 ```
 
 
@@ -89,21 +86,19 @@ Zusätzlich ermitteln wir die Anzahl der absolvierten Spiele pro Spieler. Um sta
 player_stats <- final_data %>%
   group_by(player_id, primaryPosition) %>%
   summarise(
-    games_played = n(), # Wie oft gespielt?
+    games_played = n(),
     avg_goals = mean(goals),
     avg_shots = mean(shots),
     avg_hits = mean(hits),
-
     avg_timeOnIce_min = mean(timeOnIce) / 60,
-    weight_kg = mean(weight_kg), # sollte unverändert bleiben
-    # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+    weight_kg = mean(weight_kg),
     height_cm = mean(height_cm)
 
   ) %>%
   
   ungroup() %>%
-  filter(games_played >= 15) %>% # mindest Anzahl an Spielen
-  filter(avg_timeOnIce_min >= 5) # Spieler sollten mindestens einmal pro Spiel auf dem Eis stehen
+  filter(games_played >= 15) %>%
+  filter(avg_timeOnIce_min >= 5)
 ```
 
 
@@ -138,7 +133,6 @@ Um einen ersten Überblick über die Daten zu erhalten und mögliche Zusammenhä
 #| message: false
 library(patchwork) # um die plots besser anzuordnen
 
-
 p0 <- ggplot(player_stats, aes(x = avg_timeOnIce_min, y = avg_goals)) + 
   geom_smooth() + 
   labs(
@@ -149,7 +143,6 @@ p0 <- ggplot(player_stats, aes(x = avg_timeOnIce_min, y = avg_goals)) +
 theme_minimal(
   base_size = 6
 )
-
 
 p1 <- ggplot(player_stats, aes(x = weight_kg, y = avg_goals)) + 
   geom_smooth() + 
@@ -162,7 +155,6 @@ theme_minimal(
   base_size = 6
 )
 
-
 p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) + 
   geom_smooth() + 
   labs(
@@ -173,7 +165,6 @@ p2 <- ggplot(player_stats, aes(x = avg_hits, y = avg_goals)) +
 theme_minimal(
   base_size = 6
 )
-
 
 p3 <- ggplot(player_stats, aes(x = games_played, y = avg_goals)) + 
   geom_smooth() + 
@@ -204,7 +195,6 @@ Um einen genaueren Eindruck sämtlicher Korrelationen auf einen Blick zu bekomme
 # Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
 
-
 # Pearson-Korrelation pro Position (nur numerische Variablen)
 numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
 
@@ -221,7 +211,6 @@ pearson_long <- player_stats %>%
   ungroup() %>%
 
 mutate(
-    # Wir wenden case_when auf Var1 UND Var2 an
     Var1 = case_when(
       Var1 == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
       Var1 == "avg_shots" ~ "Ø Schüsse",
@@ -285,7 +274,6 @@ Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch
 #| out-width: 70%
 #| fig-align: center
 
-#Boxplot Tore nach Position für Lasse ;)
 player_stats %>%
   filter(primaryPosition != "G") %>%
   ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
@@ -339,26 +327,24 @@ vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilun
 # Modell berechnen
 model_qq <- aov(avg_goals ~ primaryPosition, data = player_stats)
 
-# Wir extrahieren die standardisierten Residuen für ggplot
 qq_data <- data.frame(std_resid = rstandard(model_qq))
 
 ggplot(qq_data, aes(sample = std_resid)) +
   # Rote Referenzlinie
   geom_qq_line(color = "red", lwd = 0.5) +
-  # Die Punkte (Größe und Transparenz passend zu deinen anderen Plots)
+  
   geom_qq(size = 0.9, alpha = 0.6) +
-  # Deutsche Beschriftung
   labs(
     title = "Q-Q Plot der Residuen",
     x = "Theoretische Quantile",
     y = "Standardisierte Residuen"
   ) +
   theme_minimal() +
-  # DEINE STANDARD-EINSTELLUNGEN:
+  # STANDARD-EINSTELLUNGEN:
   theme(
     base_size = 8,
-    plot.title = element_text(size = 10), # WICHTIG: Nicht fett (Standard)
-    axis.title = element_text(size = 8),  # Hier brauchen wir Achsentitel
+    plot.title = element_text(size = 10),
+    axis.title = element_text(size = 8),
     axis.text = element_text(size = 6),
     strip.text = element_text(size = 8)
   )
@@ -396,7 +382,7 @@ cat(paste0("Ergebnis Levene-Test: F = ", f_val_levene, ", p = ", p_val_levene))
 # Wenn p > 0.05, ist die Varianz gleich
 ```
 
-Der p wert ist `r p_val_levene` (numerisch Null) also muss unsere Nullhypothese, dass die
+Der p wert ist `r p_val_levene` also muss unsere Nullhypothese, dass die
 Varianzen homogen sind, verworfen werden. Der hohe F-Wert (`r f_val_levene`) untermalt dass die
 Positionen sehr unterschiedliche Varianzen haben.Hier können wir nicht über die
 Datengröße argumentieren, wir führen also eine Welch-Anova durch.
@@ -458,8 +444,6 @@ gh_ergebnisse <- player_stats %>%
 #| fig.width: 8
 #| out-width: "100%"
 
-# flo hier bitte gh_ergebnisse plotten :)
-
 # Visualisierung der Differenzen
 ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.5) +
@@ -487,19 +471,6 @@ drei Stürmertypen kaum unterschieden, existieren signifikante Unterschiede zwis
 Verteidigern und Stürmern. Dieses Ergebnis harmoniert perfekt, mit den zu Anfang
 gezeigten Boxplots.
 
-```{r}
-#| echo: false
-#| message: false
-
-# Quellen: 
-# ANOVA Buch Kapitel 13 ab S.529 erklärt, Annahmen Seite 535, 536ff
-# "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
-
-# Tukey Verweis bei Seite 549
-
-# Visualisierung der Unterschiede
-```
-
 
 ## Multiple Lineare Regression.
 ### Methoden: Erklärung des Modells
@@ -525,8 +496,6 @@ Wir führen die Analyse auf zwei Ebenen durch:
 ```{r}
 #| label: berechnung-modelle
 #| include: false
-
-# Hier berechnen wir beide Modelle im Hintergrund, damit wir sie gleich nutzen können.
 
 # Modell 1 (Spielebene)
 mlr_M <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
@@ -594,11 +563,8 @@ p2 <- tidy(mlr_M, conf.int = TRUE) %>%
   )) %>%
   
   ggplot(aes(x = estimate, y = reorder(term, estimate))) +
-  # 0 rausnehmen
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
-  #Fehlerbalken, Konfidenz
   geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
-  #Schätzwerte als Punkte
   geom_point(alpha = 0.7, size = 3, color = "darkblue") +
   labs(
     title = "Effektstärke (Modell 1)",
@@ -631,9 +597,9 @@ tidy(mlr_M) %>%
     term == "primaryPositionRW" ~ "RW",
     term == "primaryPositionD" ~ "D",
     term == "(Intercept)" ~ "Konstante",
-    TRUE ~ term # alle anderen behalten
+    TRUE ~ term
   )) %>%
-  mutate(across(where(is.numeric), \(x) round(x,6))) %>% # Rundung
+  mutate(across(where(is.numeric), \(x) round(x,6))) %>%
   kable(caption = "Ergebnisse der Regression auf Spielebene")
 
 ```
@@ -726,7 +692,7 @@ tidy(mlr_M2) %>%
     term == "primaryPositionRW" ~ "RW",
     term == "primaryPositionD" ~ "D",
     term == "(Intercept)" ~ "Konstante",
-    TRUE ~ term # alle anderen behalten
+    TRUE ~ term
   )) %>%
   mutate(across(where(is.numeric), \(x) round(x,6))) %>%
   kable(caption = "Ergebnisse der Regression auf Spielerebene")
@@ -813,7 +779,7 @@ augment(mlr_M2) %>%
   labs(title = "Q-Q-Plot der Residuen",
        x = "Theoretische Quantile der Normalverteilung",
        y = "Empirische Quantile der standardisierten Residuen") +
-  theme_minimal() #
+  theme_minimal()
 ```
 Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
 Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
