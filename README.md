@@ -46,7 +46,7 @@ install.packages(c(
   "knitr",      # Tabellen & Rendering
   "patchwork",  # Layout für Plots
   "car",        # Levene-Test
-  "rstatix"     # Games-Howell Test
+  "rstatix",    # Games-Howell Test
   "kableExtra". # Formatierung
 ))
 ```
