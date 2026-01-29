@@ -6,6 +6,7 @@ format:
   pdf:
     documentclass: scrartcl
     number-sections: true
+    lang: de
     cite-method: biblatex
     mainfont: "Times New Roman"
 bibliography: referenzen.bib
@@ -42,6 +43,8 @@ library(reshape2)
 library(broom)
 library(knitr)
 library(patchwork)
+library(rstatix)
+
 set.seed(42)
 ```
 
@@ -431,7 +434,6 @@ post-hoc einen Games-Howell-Test [@games_howell] durch. Der Games-Howell-Test is
 #| echo: false
 #| message: false
 
-library(rstatix)
 
 gh_ergebnisse <- player_stats %>%
   games_howell_test(avg_goals ~ primaryPosition)
