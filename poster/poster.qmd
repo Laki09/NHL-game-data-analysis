@@ -17,8 +17,21 @@ format:
           beforeskip=4pt,
           afterskip=2pt
         ]{section}
-       
-        
+        \usepackage[most]{tcolorbox}
+        \tcbset{
+          posterbox/.style={
+            enhanced,
+            breakable,
+            colback=gray!10,
+            colframe=gray!10,
+            boxrule=0pt,
+            arc=0mm,
+            left=6pt,
+            right=6pt,
+            top=6pt,
+            bottom=6pt
+          }
+        }
         
     geometry:
       - top=10mm
@@ -109,17 +122,26 @@ player_stats <- final_data %>%
 mlr_M1 <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
 mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
 ```
+\begin{tcolorbox}[posterbox]
+
 \begin{center}
 {\normalsize \textbf{Motivation}}
 \vspace{-3mm}
 \end{center}
 
-"You miss 100 percent of the shots you don't take." Dieses Zitat der Eishockey-Legende Wayne Gretzky impliziert, dass die Schussquote hauptursächlich für den Torerfolg in der NHL - der höchsten amerikanischen Eishockey-Liga - ist. Doch ist dem wirklich so? Als interessierte Verfolger des Eishockeysports wollen wir der Frage, was einen erfolgreichen Torschützen in der NHL ausmacht, in diesem Projekt genauer auf den Grund gehen.
 
+"You miss 100 percent of the shots you don't take." Dieses Zitat der Eishockey-Legende Wayne Gretzky impliziert, dass die Schussquote hauptursächlich für den Torerfolg in der NHL - der höchsten amerikanischen Eishockey-Liga - ist. Doch ist dem wirklich so? Als interessierte Verfolger des Eishockeysports wollen wir der Frage, was einen erfolgreichen Torschützen in der NHL ausmacht, in diesem Projekt genauer auf den Grund gehen.
+\end{tcolorbox}
+
+```{=latex}
+\begin{tcolorbox}[posterbox]
+```
 \begin{center}
 {\normalsize \textbf{ANOVA}}
 \end{center}
 Um den Einfluss der Position auf die Torquote zu prüfen, wurden die Voraussetzungen für eine ANOVA getestet. Da die Varianzen ungleich sind, wurde eine Welch-ANOVA durchgeführt:
+
+
 ```{r}
 #| echo: false
 #| message: false
@@ -143,7 +165,6 @@ Wo liegen die Unterschiede?
 #| warning: false
 #| fig-height: 3
 #| fig-width: 6
-#| out-width: 100%
 
 tidy(mlr_M2, conf.int = TRUE) %>%
   filter(!str_detect(term, "Intercept|Position")) %>%
@@ -161,6 +182,13 @@ tidy(mlr_M2, conf.int = TRUE) %>%
   labs(title = "Einflussfaktoren auf die Torquote", x = "Effektstärke (Beta)", y = "") +
   theme_poster
 ```
+
+```{=latex}
+\end{tcolorbox}
+```
+
+\begin{tcolorbox}[posterbox]
+
 \begin{center}
 {\normalsize \textbf{Fazit}}
 \end{center}
@@ -175,34 +203,40 @@ tidy(mlr_M2, conf.int = TRUE) %>%
 
 - Lineare Modelle zeigen methodische Grenzen bei diskreten Torwerten, bestätigen jedoch robust die zentrale Rolle von Aktivität und Position.
 
+\end{tcolorbox}
+
 \newpage
+
+```{=latex}
+\begin{tcolorbox}[posterbox]
+```
 
 ```{r}
 #| echo: false
 #| message: false
+#| results: asis
+
+# künstlich Latex code hinzufügren 
+cat("\\begin{center}\n")
+cat("\\resizebox{\\columnwidth}{!}{%\n")
 
 player_stats %>%
   slice_head(n = 1) %>%
   kable(
     format = "latex",
     booktabs = TRUE,
-    caption = "Auszug des bereinigten Datensatzes",
     digits = 2,
     col.names = c("ID", "Pos", "Spiele", "Ø Tore", "Ø Schüsse", "Ø Hits", "Ø Min", "kg", "cm") 
-  )%>% kable_styling(latex_options = "scale_down")
+  )
+cat("}\n")
+cat("\\end{center}\n")
 ```
 
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-height: 5
-
-
-```
-
-```{r}
-#| echo: false
-#| warning: false
+#| fig-height: 3
+#| fig-width: 6
 
 # Kategoriale Variablen kodieren
 nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
@@ -225,16 +259,64 @@ pearson_long <- player_stats %>%
 
 pearson_long_C <- pearson_long %>% filter(primaryPosition == "C")
 
+pearson_long_C <- pearson_long_C %>%
+  mutate(
+    # Wir wenden case_when auf Var1 UND Var2 an
+    Var1 = case_when(
+      Var1 == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+      Var1 == "avg_shots" ~ "Ø Schüsse",
+      Var1 == "avg_hits" ~ "Ø Hits",
+      Var1 == "avg_goals" ~ "Ø Tore",
+      Var1 == "weight_kg" ~ "Gewicht (kg)",
+      Var1 == "height_cm" ~ "Größe (cm)",
+      Var1 == "games_played" ~ "Spiele",
+      TRUE ~ as.character(Var1)
+    ),
+    Var2 = case_when(
+      Var2 == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+      Var2 == "avg_shots" ~ "Ø Schüsse",
+      Var2 == "avg_hits" ~ "Ø Hits",
+      Var2 == "avg_goals" ~ "Ø Tore",
+      Var2 == "weight_kg" ~ "Gewicht (kg)",
+      Var2 == "height_cm" ~ "Größe (cm)",
+      Var2 == "games_played" ~ "Spiele",
+      TRUE ~ as.character(Var2)
+    )
+  )
+
+
+# Facet-Heatmap plotten
 ggplot(pearson_long_C, aes(x = Var1, y = Var2, fill = value)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(value, 2)), size = 2) +
+  geom_text(aes(label = round(value, 2)), size = 1.8) +
   scale_fill_gradient2(
     low = "blue", mid = "white", high = "red",
     midpoint = 0, limit = c(-1, 1),
     name = "Korrelation"
   ) +
-  ggtitle("Korrelations-Heatmap Center")
+  facet_wrap(~ primaryPosition) +
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    axis.text.x = element_text(size = 6, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 6),
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank(),
+    strip.text = element_text(size = 8),
+    legend.title = element_text(size = 6),  # Skalen-Titel kleiner
+    legend.text = element_text(size = 6),   # Skalen-Zahlen kleiner
+    plot.title = element_text(size = 10) # Haupttitel kleiner
+  ) +
+  ggtitle("Korrelations-Heatmaps nach Position")
 
+```
+
+```{=latex}
+\end{tcolorbox}
+```
+
+```{=latex}
+\begin{tcolorbox}[posterbox]
 ```
 
 \begin{center}
@@ -255,10 +337,8 @@ $$
 #| label: plots-modell-2
 #| echo: false
 #| warning: false
-#| fig-cap: "Analyse auf Spielerebene (Aggregiert)"
 #| fig-width: 14
 #| fig-height: 6
-#| out-width: "100%"
 
 
 # Plot 1: Scatterplot
@@ -304,6 +384,13 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
 p3 + p4
 ```
 
+```{=latex}
+\end{tcolorbox}
+```
+
+```{=latex}
+\begin{tcolorbox}[posterbox]
+```
 Aktivität schlägt Physis: Das Schussvolumen ist der stärkste Prädiktor. Ein zusätzlicher Schuss steigert die Torerwartung um ~8,7 %. Das Körpergewicht hat hingegen keinen signifikanten Einfluss.
 
 Defensiv-Indikator Hits: Die Anzahl der Hits korreliert negativ mit dem Torerfolg. Physisches Spiel ist primär ein Indikator für fehlenden Puckbesitz.
@@ -313,6 +400,7 @@ Zufall vs. Konstanz: Auf Spielebene ist die Varianz enorm (R
  =0,14), da Tore seltene Ereignisse sind. Aggregiert auf Spielerebene lässt sich die Torquote jedoch zu 80 % (R 
 2
  =0,79) durch Schussfrequenz, Eiszeit und Position erklären.
+
 ```{r}
 #| echo: false
 augment(mlr_M2) %>%
@@ -323,4 +411,8 @@ augment(mlr_M2) %>%
        x = "Theoretische Quantile der Normalverteilung",
        y = "Empirische Quantile der standardisierten Residuen") +
   theme_minimal() #
+```
+
+```{=latex}
+\end{tcolorbox}
 ```
