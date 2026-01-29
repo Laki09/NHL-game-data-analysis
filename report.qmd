@@ -46,8 +46,8 @@ Als ersten Schritt laden wir die Rohdaten in ein geeignetes Format, um eine weit
 ```{r}
 #| echo: false
 #| message: false
-skater_stats <- read_csv("game_skater_stats.csv")
-player_info <- read_csv("player_info.csv")
+skater_stats <- read_csv("data/game_skater_stats.csv")
+player_info <- read_csv("data/player_info.csv")
 ```
 
 ## Datenbereinigung
