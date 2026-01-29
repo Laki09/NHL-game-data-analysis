@@ -10,9 +10,15 @@ format:
     fontsize: 14pt
     mainfont: "Times New Roman"
     include-in-header: 
-      text:
-        '\pagenumbering{gobble}'
-      
+      text: |
+        \pagenumbering{gobble}
+        \setkomafont{title}{\normalfont\bfseries\Large}
+        \RedeclareSectionCommand[
+          beforeskip=6pt,
+          afterskip=4pt
+        ]{section}
+        
+        
     geometry:
       - top=0mm
       - bottom=10mm
@@ -301,3 +307,14 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
 p3 + p4
 ```
 
+```{r}
+#| echo: false
+augment(mlr_M2) %>%
+  ggplot(aes(sample = .std.resid)) +
+  stat_qq() +
+  stat_qq_line(color = "red") +
+  labs(title = "Q-Q-Plot der Residuen",
+       x = "Theoretische Quantile der Normalverteilung",
+       y = "Empirische Quantile der standardisierten Residuen") +
+  theme_minimal() #
+```
