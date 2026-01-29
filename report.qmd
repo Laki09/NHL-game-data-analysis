@@ -661,7 +661,9 @@ augment(mlr_M) %>%
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
     title = "Residuals vs Fitted",
-    subtitle = "Linearität und Homoskedastizität"
+    subtitle = "Linearität und Homoskedastizität",
+    x = "Fitted Values",
+    y = "Residuen"
   ) +
   theme_minimal()
 ```
@@ -669,7 +671,7 @@ Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schr
 was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
 Es ist eine zunehmende Streuung der Residuen bei größeren vorhergesagten Werten erkennbar.
 Dies verletzt die Homoskedastizitätsannahme. Die Eignung eines linearen Regressionsmodells ist für diese Fragestellung also eingeschränkt.
-Beispielsweise wäre eine Poisson-Regression angemessener.
+Beispielsweise wäre eine Poisson-Regression angemessener[@poisson_regression].
 
 Es wird die Verteilungsannahme der Fehlerterme untersucht.
 Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
@@ -681,7 +683,9 @@ augment(mlr_M) %>%
   ggplot(aes(sample = .std.resid)) +
   stat_qq() +
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen") +
+  labs(title = "Q-Q-Plot der Residuen",
+       x = "Theoretische Quantile der Normalverteilung",
+       y = "Empirische Quantile der standardisierten Residuen") +
   theme_minimal()
 ```
 
@@ -698,7 +702,9 @@ augment(mlr_M2) %>%
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
     title = "Residuals vs Fitted",
-    subtitle = "Linearität und Homoskedastizität"
+    subtitle = "Linearität und Homoskedastizität",
+    x = "Fitted Values",
+    y = "Residuen"
   ) +
   theme_minimal()
 ```
@@ -716,8 +722,10 @@ augment(mlr_M2) %>%
   ggplot(aes(sample = .std.resid)) +
   stat_qq() +
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen") +
-  theme_minimal()
+  labs(title = "Q-Q-Plot der Residuen",
+       x = "Theoretische Quantile der Normalverteilung",
+       y = "Empirische Quantile der standardisierten Residuen") +
+  theme_minimal() #
 ```
 Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
 Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
