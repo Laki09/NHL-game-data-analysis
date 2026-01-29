@@ -46,8 +46,8 @@ Als ersten Schritt laden wir die Rohdaten in ein geeignetes Format, um eine weit
 ```{r}
 #| echo: false
 #| message: false
-skater_stats <- read_csv("game_skater_stats.csv")
-player_info <- read_csv("player_info.csv")
+skater_stats <- read_csv("data/game_skater_stats.csv")
+player_info <- read_csv("data/player_info.csv")
 ```
 
 ## Datenbereinigung
@@ -248,6 +248,10 @@ Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch
 ```{r}
 #| echo: false
 #| warning: false
+#| fig-width: 5
+#| fig-height: 3
+#| out-width: 70%
+#| fig-align: center
 
 #Boxplot Tore nach Position für Lasse ;)
 player_stats %>%
@@ -268,7 +272,7 @@ player_stats %>%
 
 ## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
-Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind:
+Aus dem Boxplot lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse (@fahrmeir_statistik_2016) durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind (@fahrmeir_statistik_2016):
 
 1. Normalverteilung der Residuen:
   Die Fehler des Modells müssen normalverteilt sein.
@@ -276,7 +280,7 @@ Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Ein
 2. Homogenität der Varianzen:
   Die Tore innerhalb der Gruppen müssen ungefähr gleich streuen.
   
-Im best-case ist beides gegeben und wir können eine Standard ANOVA durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA, falls die Varianzhomogenität verletzt ist.
+Im best-case ist beides gegeben und wir können eine Standard ANOVA (@fahrmeir_statistik_2016) durchführen. Ist die Normalverteilungsannahme verletzt, so führen wir einen Kruskal-Wallis test durch und eine Welch-ANOVA (@welch_source), falls die Varianzhomogenität verletzt ist.
 
 ### Überprüfung der Annahmen
 
@@ -311,7 +315,7 @@ Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund de
 enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine
 ANOVA gegenüber der “Nicht-Normalverteilung” robust
 
-Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
+Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test (@levene_source) durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
 Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
 
 ```{r}
@@ -347,7 +351,9 @@ den Stürmern massiv erhöhen. Durch eine spezielle Gewichtung dieser Varianzen 
 eine Anpassung der Freiheitsgrade liefert der Test ein robustes Ergebnis, das nicht
 durch extreme Einzelbeobachtungen oder ungleiche Gruppengrößen verfälscht wird.
 
-Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore.
+Unsere Nullhypothese: Alle Positionen schießen gleich viele Tore. 
+$$ H_0 : \mu_D = \mu_C = \mu_{RW} = \mu_{LW}$$
+
 
 ```{r}
 #| echo: false
@@ -372,7 +378,7 @@ auf den Torerfolg hindeutet.
 
 Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
 jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
-post-hoc einen Games-Howell-Test durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
+post-hoc einen Games-Howell-Test (@games_howell) durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
 
 ```{r}
 #| echo: false
@@ -388,7 +394,7 @@ gh_ergebnisse <- player_stats %>%
 #| echo: false
 #| message: false
 #| warning: false
-#| fig.height: 5
+#| fig.height: 4
 #| fig.width: 8
 
 # flo hier bitte gh_ergebnisse plotten :)
@@ -420,7 +426,7 @@ gezeigten Boxplots.
 # Quellen: 
 # ANOVA Buch Kapitel 13 ab S.529 erklärt, Annahmen Seite 535, 536ff
 # "Bei einer Verletzung der Normalverteilungsannahme gibt es für den Mehrstichprobenfall entsprechende verteilungsfreie Tests wie beispielsweise den Kruskal-Wallis-Test als Verallgemeinerung des Wilcoxon-Rangsummen-Tests." S.536
-# YouTube: Dr. Joshua Paul Steimel
+
 # Tukey Verweis bei Seite 549
 
 # Visualisierung der Unterschiede
@@ -623,7 +629,6 @@ tidy(mlr_M2) %>%
 
 
 # Ergebnisse und Schlussfolgerungen
-## Marius
 
 Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
 Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 

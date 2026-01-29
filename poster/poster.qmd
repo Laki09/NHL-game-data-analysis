@@ -1,0 +1,111 @@
+---
+title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
+author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock (Gruppe 14)"
+format: 
+  pdf:
+    documentclass: scrartcl
+    number-sections: false
+    classoption: [twocolumn, landscape]
+    lang: de 
+    papersize: a3
+    fontsize: 14pt
+    mainfont: "Times New Roman"
+    include-in-header: 
+      text: '\pagenumbering{gobble}'
+    geometry:
+      - top=15mm
+      - bottom=15mm
+      - left=15mm
+      - right=15mm
+bibliography: referenzen.bib
+---
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+library(ggplot2)
+library(tidyverse)
+library(broom)
+library(patchwork)
+library(knitr)
+library(rstatix)
+library(car)
+library(reshape2)
+
+# Globale Theme für Poster-Lesbarkeit
+theme_poster <- theme_minimal(base_size = 16) + 
+  theme(axis.title = element_text(face = "bold"),
+        title = element_text(size = 18, face = "bold"))
+
+# Daten laden & bereinigen
+skater_stats <- read_csv("game_skater_stats.csv")
+player_info <- read_csv("player_info.csv")
+
+final_data <- skater_stats |>
+  left_join(player_info, by = "player_id") |> 
+  filter(primaryPosition != "G") |>
+  mutate(weight_kg = round(weight * 0.453592, 1)) |>
+  drop_na(goals, shots, hits, weight_kg, timeOnIce)
+
+player_stats <- final_data %>%
+  group_by(player_id, primaryPosition) %>%
+  summarise(
+    games_played = n(),
+    avg_goals = mean(goals),
+    avg_shots = mean(shots),
+    avg_hits = mean(hits),
+    avg_timeOnIce_min = mean(timeOnIce) / 60,
+    weight_kg = mean(weight_kg)
+  ) %>%
+  ungroup() %>%
+  filter(games_played >= 15 & avg_timeOnIce_min >= 5)
+```
+
+```{r}
+#| echo: false
+#| warning: false 
+
+# Modelle berechnen
+mlr_M1 <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
+mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| fig-height: 5
+
+player_stats %>%
+  ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
+  geom_boxplot(outlier.alpha = 0.4, show.legend = FALSE) +
+  labs(title = "Ø Tore pro Spiel nach Position", x = "Position", y = "Tore") +
+  theme_poster
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| fig-height: 6
+#| fig-width: 7
+#| out-width: 100%
+
+tidy(mlr_M2, conf.int = TRUE) %>%
+  filter(!str_detect(term, "Intercept|Position")) %>%
+  mutate(term = case_when(
+    term == "avg_timeOnIce_min" ~ "Eiszeit",
+    term == "avg_shots" ~ "Schüsse",
+    term == "avg_hits" ~ "Hits",
+    term == "weight_kg" ~ "Gewicht",
+    TRUE ~ term
+  )) %>%
+  ggplot(aes(x = estimate, y = reorder(term, estimate))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2) +
+  geom_point(size = 3, color = "darkblue") +
+  labs(title = "Einflussfaktoren auf die Torquote", x = "Effektstärke (Beta)", y = "") +
+  theme_poster
+```
+
+  

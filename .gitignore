@@ -1,10 +1,11 @@
 *
 !.gitignore
-!game_skater_stats.csv
-!player_info.csv
+!data/
+!data/**
 !README.md
 !report.qmd
 !referenzen.bib
+!poster/
 !poster/**
 
 .Rproj.user
