@@ -437,8 +437,9 @@ gezeigten Boxplots.
 ### Methoden: Erklärung des Modells
 Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den isolierten Effekt einer unabhängigen Variable (z. B. Schüsse) auf die abhängige Variable (Tore) zu schätzen, während alle anderen Einflussfaktoren rechnerisch konstant gehalten werden (*Ceteris-paribus*-Effekt) [@fahrmeir_statistik_2016].
 Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben [@hedderich_sachs_2016]:
-$$Goals_i = \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i + \beta_4 \cdot Weight_i + \beta_5 \cdot Position_i + \epsilon_i$$
-Hierbei repräsentiert $\beta_0$ den Achsenabschnitt (Intercept) und $\beta_1$ bis $\beta_5$ die sogenannten Regressionskoeffizienten. 
+$$Goals_i = \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i + \beta_4 \cdot Weight_i + \beta_P \cdot Position_i + \epsilon_i$$
+Hierbei repräsentiert $\beta_0$ den Achsenabschnitt (Intercept) und $\beta_1$ bis $\beta_4$ die Regressionskoeffizienten der metrischen Variablen. Die kategoriale Variable Position geht in Form von Dummy-Variablen in das Modell ein, wobei die Position 'Center' als Referenzkategorie dient. Die Koeffizienten für Verteidiger und Flügelspieler sind somit relativ zu den Centern zu interpretieren.
+
 Der Fehlerterm $\epsilon_i$ repräsentiert die stochastische Störgröße (Zufall und unerklärte Varianz). Wir nehmen theoretisch an, dass dieser Fehlerterm normalverteilt ist ($\epsilon_i \sim N(0, \sigma^2)$) und eine konstante Varianz aufweist (Homoskedastizität).
 
 Wir führen die Analyse auf zwei Ebenen durch:
@@ -449,7 +450,7 @@ Wir führen die Analyse auf zwei Ebenen durch:
 
 **Voraussetzungen des Modells:** Damit die statistischen Inferenzschlüsse gültig sind, müssen die Gauss-Markov-Annahmen erfüllt sein [@fahrmeir_statistik_2016]. Dazu zählen: (1) **Linearität** des Zusammenhangs,
 (2) **Unabhängigkeit** der Fehlerterme,
-(3) **Homoskedastizität** (konstante Varianz) [@regorz_2024_homoskedastizitaet], sowie
+(3) **Homoskedastizität** (konstante Varianz) [@fahrmeir_statistik_2016], sowie
 (4) **Normalverteilung** der Residuen. Eine grafische Überprüfung dieser Annahmen erfolgt im Rahmen der Modelldiagnose in Abschnitt 4 unter Zuhilfenahme von Residual- und Q-Q-Plots [@pennstate_residuals_source; @ford_qqplots_source].
 
 
@@ -472,7 +473,7 @@ Während die Varianzanalyse (vgl. 3.1) zeigte, dass sich Positionen unterscheide
 
 #### Modell 1: Analyse auf Spielebene
 
-Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert hochsignifikante Ergebnisse für alle leistungsbezogenen Variablen ($p < 0.001$). Der Koeffizienten-Plot (Abb. XYZ) verdeutlicht die Effektstärken:
+Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert hochsignifikante Ergebnisse für alle leistungsbezogenen Variablen ($p < 0.001$). Der Koeffizienten-Plot (Abb. 1, rechts) verdeutlicht die Effektstärken:
 
 1. Schussvolumen: Die Variable shots ist der stärkste positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
 
@@ -512,6 +513,10 @@ p2 <- tidy(mlr_M, conf.int = TRUE) %>%
     term == "shots" ~ "Schüsse",
     term == "hits" ~ "Hits",
     term == "weight_kg" ~ "Gewicht (kg)",
+    term == "primaryPositionLW" ~ "LW",
+    term == "primaryPositionRW" ~ "RW",
+    term == "primaryPositionD" ~ "D",
+    term == "(Intercept)" ~ "Konstante",
     TRUE ~ term
   )) %>%
   
@@ -544,6 +549,10 @@ tidy(mlr_M) %>%
     term == "shots" ~ "Schüsse",
     term == "weight_kg" ~ "Gewicht (kg)",
     term == "hits" ~ "Hits",
+    term == "primaryPositionLW" ~ "LW",
+    term == "primaryPositionRW" ~ "RW",
+    term == "primaryPositionD" ~ "D",
+    term == "(Intercept)" ~ "Konstante",
     TRUE ~ term # alle anderen behalten
   )) %>%
   mutate(across(where(is.numeric), \(x) round(x,6))) %>% # Rundung
@@ -556,7 +565,7 @@ tidy(mlr_M) %>%
 Durch die Aggregation auf Durchschnittswerte pro Spieler wird die Varianz stabilisiert. Das Bestimmtheitsmaß steigt drastisch auf $R^2 = 0.79$.
 
 Das bedeutet: Während wir ein einzelnes Tor kaum vorhersagen können, lässt sich die langfristige Leistungsstärke eines Spielers zu einem großen Teil durch seine Schussfrequenz, Eiszeit und Position erklären.
-Der Vergleich der Koeffizienten-Plots zeigt zwar, dass die Konfidenzintervalle im aggregierten Model aufgrund der deutlich reduzierten Stichprobengröße ($N_{Spieler} \ll N_{Spiele}$) erwartungsgemäß breiter ausfallen.
+Der Vergleich der Koeffizienten-Plots zeigt zwar, dass die Konfidenzintervalle im aggregierten Modell aufgrund der deutlich reduzierten Stichprobengröße ($N_{Spieler} \ll N_{Spiele}$) erwartungsgemäß breiter ausfallen.
 Dennoch bleiben die Effekte signifikant und bestätigen die Kernaussage von Modell 1: Aktivität (Schüsse/Eiszeit) ist der entscheidende Treiber, während die Physis (Hits/Gewicht) eine untergeordnete oder sogar negative Rolle spielt.
 
 
@@ -592,6 +601,10 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
     term == "avg_shots" ~ "Schüsse (Ø)",
     term == "avg_hits" ~ "Hits (Ø)",
     term == "weight_kg" ~ "Gewicht (kg)",
+    term == "primaryPositionLW" ~ "LW",
+    term == "primaryPositionRW" ~ "RW",
+    term == "primaryPositionD" ~ "D",
+    term == "(Intercept)" ~ "Konstante",
     TRUE ~ term
   )) %>%
   
@@ -621,6 +634,10 @@ tidy(mlr_M2) %>%
     term == "avg_shots" ~ "Schüsse (Ø)",
     term == "weight_kg" ~ "Gewicht (kg)",
     term == "avg_hits" ~ "Hits (Ø)",
+    term == "primaryPositionLW" ~ "LW",
+    term == "primaryPositionRW" ~ "RW",
+    term == "primaryPositionD" ~ "D",
+    term == "(Intercept)" ~ "Konstante",
     TRUE ~ term # alle anderen behalten
   )) %>%
   mutate(across(where(is.numeric), \(x) round(x,6))) %>%
