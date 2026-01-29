@@ -1,22 +1,24 @@
 ---
-title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
-author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock (Gruppe 14)"
+title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL. (Gruppe 14)"
 format: 
   pdf:
     documentclass: scrartcl
     number-sections: false
-    classoption: [twocolumn, landscape]
+    classoption: [twocolumn]
     lang: de 
     papersize: a3
     fontsize: 14pt
     mainfont: "Times New Roman"
     include-in-header: 
-      text: '\pagenumbering{gobble}'
+      text:
+        '\pagenumbering{gobble}'
+      
     geometry:
-      - top=15mm
-      - bottom=15mm
-      - left=15mm
-      - right=15mm
+      - top=0mm
+      - bottom=10mm
+      - left=20mm
+      - right=20mm
+      - heightrounded
 bibliography: ../referenzen.bib
 ---
 
@@ -33,11 +35,17 @@ library(knitr)
 library(rstatix)
 library(car)
 library(reshape2)
+library(kableExtra)
 
 # Globale Theme für Poster-Lesbarkeit
-theme_poster <- theme_minimal(base_size = 16) + 
+theme_poster <- theme_minimal(base_size = 10) + 
   theme(axis.title = element_text(face = "bold"),
-        title = element_text(size = 18, face = "bold"))
+        title = element_text(size = 10, face = "bold"))
+```
+
+```{r}
+#| echo: false
+#| message: false
 
 # Daten laden & bereinigen
 skater_stats <- read_csv("../data/game_skater_stats.csv")
@@ -61,6 +69,26 @@ player_stats <- final_data %>%
   ) %>%
   ungroup() %>%
   filter(games_played >= 15 & avg_timeOnIce_min >= 5)
+
+# von Levin geschrieben
+player_stats <- final_data %>%
+  group_by(player_id, primaryPosition) %>%
+  summarise(
+    games_played = n(), # Wie oft gespielt?
+    avg_goals = mean(goals),
+    avg_shots = mean(shots),
+    avg_hits = mean(hits),
+
+    avg_timeOnIce_min = mean(timeOnIce) / 60,
+    weight_kg = mean(weight_kg), # sollte unverändert bleiben
+    # außer wenn auch für jedes Spiel das gewicht eines Spieler neu gemessen wird.
+    height_cm = mean(height_cm)
+
+  ) %>%
+  
+  ungroup() %>%
+  filter(games_played >= 15) %>% # mindest Anzahl an Spielen
+  filter(avg_timeOnIce_min >= 5) # Spieler sollten mindestens einmal pro Spiel auf dem Eis stehen
 ```
 
 ```{r}
@@ -71,24 +99,45 @@ player_stats <- final_data %>%
 mlr_M1 <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
 mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
 ```
+# Motivation
+habbababbababbababababbbbbabbababbabbababba
 
+bababbaba
+
+babbaba
+
+hababbaba
+
+hababbabab
+
+# ANOVA
+alia
+
+iacta
+
+est
+
+!
 ```{r}
 #| echo: false
-#| warning: false
-#| fig-height: 5
+#| message: false
 
-player_stats %>%
-  ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
-  geom_boxplot(outlier.alpha = 0.4, show.legend = FALSE) +
-  labs(title = "Ø Tore pro Spiel nach Position", x = "Position", y = "Tore") +
-  theme_poster
+# Welch-ANOVA
+welch_result <- oneway.test(avg_goals ~ primaryPosition, data =
+  player_stats,var.equal = FALSE)
+
+# Wieder nur F- und p-Wert wichtig
+f_val_welch <- round(welch_result$statistic, 2)
+p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
+
+cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-height: 6
-#| fig-width: 7
+#| fig-height: 3
+#| fig-width: 6
 #| out-width: 100%
 
 tidy(mlr_M2, conf.int = TRUE) %>%
@@ -107,5 +156,148 @@ tidy(mlr_M2, conf.int = TRUE) %>%
   labs(title = "Einflussfaktoren auf die Torquote", x = "Effektstärke (Beta)", y = "") +
   theme_poster
 ```
+# Fazit
 
+- Schussfrequenz ist der stärkste Prädiktor für Torerfolg, wirkt jedoch im Zusammenspiel mit Eiszeit und Position.
+
+- Eiszeit und Spielposition beeinflussen die Torquote signifikant, während Gewicht und Körpergröße keinen stabilen Effekt zeigen.
+
+- Verteidiger erzielen signifikant weniger Tore als Stürmer; innerhalb der Stürmerpositionen bestehen keine relevanten Unterschiede.
+
+- Auf Einzelspielebene ist Torerfolg stark zufallsbehaftet, aggregierte Modelle erklären hingegen einen Großteil der Varianz.
+
+- Lineare Modelle zeigen methodische Grenzen bei diskreten Torwerten, bestätigen jedoch robust die zentrale Rolle von Aktivität und Position.
+
+
+\newpage
+
+```{r}
+#| echo: false
+#| message: false
+
+player_stats %>%
+  slice_head(n = 1) %>%
+  kable(
+    format = "latex",
+    booktabs = TRUE,
+    caption = "Auszug des bereinigten Datensatzes",
+    digits = 2,
+    col.names = c("ID", "Pos", "Spiele", "Ø Tore", "Ø Schüsse", "Ø Hits", "Ø Min", "kg", "cm") 
+  )%>% kable_styling(latex_options = "scale_down")
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| fig-height: 5
+
+
+```
+
+```{r}
+#| echo: false
+#| warning: false
+
+# Kategoriale Variablen kodieren
+nhl_corr_num <- player_stats %>% mutate (primaryPosition = as.numeric(primaryPosition))
+
+
+# Pearson-Korrelation pro Position (nur numerische Variablen)
+numeric_vars <- c("avg_goals", "avg_shots", "avg_hits", "height_cm", "weight_kg", "games_played", "avg_timeOnIce_min")
+
+pearson_long <- player_stats %>%
+  select(primaryPosition, all_of(numeric_vars)) %>%
+  group_by(primaryPosition) %>%
+  group_modify(~ {
+    cor_mat <- cor(.x,
+      method = "pearson",
+      use = "complete.obs"
+    )
+    melt(cor_mat)
+  }) %>%
+  ungroup()
+
+pearson_long_C <- pearson_long %>% filter(primaryPosition == "C")
+
+ggplot(pearson_long_C, aes(x = Var1, y = Var2, fill = value)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(value, 2)), size = 2) +
+  scale_fill_gradient2(
+    low = "blue", mid = "white", high = "red",
+    midpoint = 0, limit = c(-1, 1),
+    name = "Korrelation"
+  ) +
+  ggtitle("Korrelations-Heatmap Center")
+
+```
+
+# Multiple Lineare Regression
   
+das
+
+könnte 
+
+knapp
+
+werden
+
+$$
+\begin{aligned}
+Goals_i &= \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i \\
+&\quad + \beta_4 \cdot Weight_i + \beta_P \cdot Position_i + \varepsilon_i
+\end{aligned}
+$$
+
+```{r}
+#| label: plots-modell-2
+#| echo: false
+#| warning: false
+#| fig-cap: "Analyse auf Spielerebene (Aggregiert)"
+#| fig-width: 14
+#| fig-height: 6
+#| out-width: "100%"
+
+
+# Plot 1: Scatterplot
+p3 <- ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosition)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Schüsse vs. Tore (Ø)",
+    x = "Ø Schüsse",
+    y = "Ø Tore"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+
+# Plot 2: Koeffizienten
+p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
+  filter(term != "(Intercept)") %>%
+  
+  mutate(term = case_when(
+    term == "avg_timeOnIce_min" ~ "Eiszeit (Ø min)",
+    term == "avg_shots" ~ "Schüsse (Ø)",
+    term == "avg_hits" ~ "Hits (Ø)",
+    term == "weight_kg" ~ "Gewicht (kg)",
+    term == "primaryPositionLW" ~ "LW",
+    term == "primaryPositionRW" ~ "RW",
+    term == "primaryPositionD" ~ "D",
+    term == "(Intercept)" ~ "Konstante",
+    TRUE ~ term
+  )) %>%
+  
+  ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
+  geom_point(alpha = 0.7, size = 3, color = "darkblue") + 
+  geom_errorbarh(height = 0.2, color = "gray20") +
+  labs(
+    title = "Effektstärken (Modell 2)",
+    x = "Beta-Koeffizienten",
+    y = ""
+  ) +
+  theme_minimal()
+
+p3 + p4
+```
+
