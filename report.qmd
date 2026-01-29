@@ -12,7 +12,9 @@ bibliography: referenzen.bib
 ---
 
 # Einleitung
-In diesem Projekt untersuchen wir, was einen erfolgreichen Torschützen in der NHL ausmacht. Wir wollen herausfinden, ob die Anzahl der Schüsse der wichtigste Faktor für ein Tor ist oder ob auch andere Dinge wie die Körpergröße, das Gewicht oder die Spielposition eine wichtige Rolle spielen.
+"You miss 100 percent of the shots you don't take." Dieses Zitat der Eishockey-Legende Wayne Gretzky impliziert, dass die Schussquote hauptursächlich für den Torerfolg in der NHL - der höchsten amerikanischen Eishockey-Liga - ist. Doch ist dem wirklich so? Als interessierte Verfolger des Eishockeysports wollen wir der Frage, was einen erfolgreichen Torschützen in der NHL ausmacht, in diesem Projekt genauer auf den Grund gehen.
+
+Wir wollen herausfinden, ob die Anzahl der Schüsse der wichtigste Faktor für ein Tor ist oder ob auch andere Dinge wie die Körpergröße, das Gewicht oder die Spielposition eine wichtige Rolle spielen.
 
 Dafür gehen wir in drei Schritten vor:
 
@@ -38,6 +40,7 @@ library(reshape2)
 library(broom)
 library(knitr)
 library(patchwork)
+set.seed(42)
 ```
 
 
@@ -654,12 +657,15 @@ also der Konstanz der Fehlerstreuung über den gesamten Wertebereich der Vorhers
 ```{r}
 #| echo: false
 augment(mlr_M) %>%
+  sample_frac(0.05) %>%
   ggplot(aes(x = .fitted, y = .resid)) +
   geom_point(alpha = 0.4) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
     title = "Residuals vs Fitted",
-    subtitle = "Linearität und Homoskedastizität"
+    subtitle = "Linearität und Homoskedastizität",
+    x = "Fitted Values",
+    y = "Residuen"
   ) +
   theme_minimal()
 ```
@@ -667,7 +673,7 @@ Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schr
 was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
 Es ist eine zunehmende Streuung der Residuen bei größeren vorhergesagten Werten erkennbar.
 Dies verletzt die Homoskedastizitätsannahme. Die Eignung eines linearen Regressionsmodells ist für diese Fragestellung also eingeschränkt.
-Beispielsweise wäre eine Poisson-Regression angemessener.
+Beispielsweise wäre eine Poisson-Regression angemessener(@poisson_regression).
 
 Es wird die Verteilungsannahme der Fehlerterme untersucht.
 Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
@@ -676,10 +682,13 @@ Diese ist insbesondere für Inferenzverfahren (Konfidenzintevalle und Hypothesen
 ```{r}
 #| echo: false
 augment(mlr_M) %>%
+  sample_frac(0.05) %>%
   ggplot(aes(sample = .std.resid)) +
   stat_qq() +
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen") +
+  labs(title = "Q-Q-Plot der Residuen",
+       x = "Theoretische Quantile der Normalverteilung",
+       y = "Empirische Quantile der standardisierten Residuen") +
   theme_minimal()
 ```
 
@@ -696,7 +705,9 @@ augment(mlr_M2) %>%
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
   labs(
     title = "Residuals vs Fitted",
-    subtitle = "Linearität und Homoskedastizität"
+    subtitle = "Linearität und Homoskedastizität",
+    x = "Fitted Values",
+    y = "Residuen"
   ) +
   theme_minimal()
 ```
@@ -714,8 +725,10 @@ augment(mlr_M2) %>%
   ggplot(aes(sample = .std.resid)) +
   stat_qq() +
   stat_qq_line(color = "red") +
-  labs(title = "Q-Q-Plot der Residuen") +
-  theme_minimal()
+  labs(title = "Q-Q-Plot der Residuen",
+       x = "Theoretische Quantile der Normalverteilung",
+       y = "Empirische Quantile der standardisierten Residuen") +
+  theme_minimal() #
 ```
 Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
 Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
@@ -726,22 +739,22 @@ wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spiel
 
 # Fazit
 
-Ziel dieser Arbeit war es, empirisch zu untersuchen, welche Faktoren den Torerfolg in der NHL beeinflussen und ob die Schussfrequenz als zentraler Erfolgsfaktor ausreicht oder durch weitere Einflüsse wie Spielposition, Eiszeit und physische Merkmale ergänzt wird. Die Ergebnisse der explorativen Analyse sowie der inferenzstatistischen Verfahren zeichnen dabei ein konsistentes Gesamtbild.
+Ziel dieser Arbeit war es, empirisch zu untersuchen, welche Faktoren den Torerfolg in der NHL beeinflussen und ob die Schussfrequenz als zentraler Erfolgsfaktor ausreicht oder durch weitere Einflüsse wie Spielposition, Eiszeit und physische Merkmale ergänzt wird. Die Ergebnisse der explorativen Analyse und der inferenzstatistischen Verfahren zeichnen dabei ein konsistentes Gesamtbil:
 
-Bereits die explorative Datenanalyse zeigte einen klaren positiven Zusammenhang zwischen der Anzahl der Schüsse und der Torquote. Spieler, die häufiger abschließen, erzielen im Durchschnitt mehr Tore. Gleichzeitig wurde deutlich, dass dieser Zusammenhang nicht isoliert betrachtet werden kann. Insbesondere die Eiszeit weist einen differenzierten Einfluss auf, während physische Merkmale wie Körpergewicht und -größe keinen klar positiven Effekt auf den Torerfolg erkennen lassen. Auch die Position scheinte einen signifikanten Einfluss zu haben. 
+Die explorative Datenanalyse zeigte einen klaren positiven Zusammenhang zwischen Schussfrequenz und Torquote: Spieler, die häufiger abschließen, erzielen im Durchschnitt mehr Tore. Gleichzeitig wurde deutlich, dass dieser Zusammenhang nicht isoliert betrachtet werden kann, da insbesondere Spielposition und Eiszeit den Torerfolg maßgeblich beeinflussen.
 
-Bei det Varianzanalyse bestätigte sich dieser Einfluss der Spielposition auf den Torerfolg. Die Welch-ANOVA zeigte hochsignifikante Unterschiede zwischen den Positionen, wobei sich diese Unterschiede nahezu ausschließlich zwischen Verteidigern und Stürmern manifestieren. Innerhalb der Stürmerpositionen (Center, Left Wing, Right Wing) konnten hingegen keine substanziellen Differenzen festgestellt werden. Dieses Ergebnis unterstreicht die Bedeutung positionsspezifischer Rollen innerhalb der Teamstruktur der NHL.
+Die Varianzanalyse bestätigte einen signifikanten Einfluss der Spielposition. Die Welch-ANOVA zeigte hochsignifikante Unterschiede zwischen Verteidigern und Stürmern, während innerhalb der Stürmerpositionen (Center, Left Wing, Right Wing) keine substanziellen Differenzen festgestellt wurden. Dies unterstreicht die Bedeutung positionsspezifischer Rollen innerhalb der Teamstruktur der NHL.
 
-Die multiple lineare Regression erlaubte eine genauere Quantifizierung der Einflussfaktoren. Auf Einzelspielebene erwies sich die Schussfrequenz als stärkster Prädiktor für erzielte Tore, während Hits einen signifikant negativen Effekt aufwiesen und das Körpergewicht keinen relevanten Einfluss zeigte. Das vergleichsweise niedrige Bestimmtheitsmaß verdeutlicht jedoch, dass der Torerfolg in einzelnen Spielen stark durch Zufall geprägt ist. Durch die Aggregation auf Spielerebene konnte diese Zufallskomponente deutlich reduziert werden. Das aggregierte Modell erklärte einen Großteil der Varianz und bestätigte, dass die langfristige Torproduktion eines Spielers maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
+Die multiple lineare Regression ermöglichte eine genauere Quantifizierung der Einflussfaktoren. Auf Einzelspielebene erwies sich die Schussfrequenz als stärkster Prädiktor für erzielte Tore, während Hits einen negativen Effekt aufwiesen und das Körpergewicht keinen relevanten Einfluss zeigte. Das niedrige Bestimmtheitsmaß verdeutlicht die hohe Zufallskomponente einzelner Spiele. Durch die Aggregation auf Spielerebene konnte diese deutlich reduziert werden, wobei das aggregierte Modell einen Großteil der Varianz erklärte und bestätigte, dass die langfristige Torproduktion maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
 
-Die Modellkritik zeigte zugleich die Grenzen linearer Regressionsmodelle für diese Fragestellung auf. Die Verletzung zentraler Annahmen, insbesondere aufgrund der diskreten Natur der Zielvariable „Tore“, schränkt die Aussagekraft der linearen Modelle ein und legt den Einsatz von Zählmodellen für weiterführende Analysen nahe. Dennoch liefern die Ergebnisse robuste und inhaltlich konsistente Erkenntnisse.
+Die Modellkritik machte zugleich die Grenzen linearer Regressionsmodelle deutlich. Die diskrete Natur der Zielvariable „Tore“ schränkt deren Aussagekraft ein und legt den Einsatz von Zählmodellen nahe. Dennoch liefern die Ergebnisse robuste und konsistente Erkenntnisse.
 
-Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Schussfrequenz ist der dominierende Treiber des Torerfolgs, entfaltet ihre Wirkung jedoch nur im Zusammenspiel mit ausreichender Eiszeit und einer offensiv geprägten Position. Physische Attribute spielen hingegen eine untergeordnete Rolle. Der Torerfolg in der NHL ist somit weniger das Ergebnis körperlicher Überlegenheit als vielmehr Ausdruck struktureller Einbindung und offensiver Aktivität.
+Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Schussfrequenz ist der dominierende Treiber des Torerfolgs, entfaltet ihre Wirkung jedoch nur im Zusammenspiel mit ausreichender Eiszeit und einer offensiv geprägten Position. Physische Attribute spielen eine untergeordnete Rolle; Torerfolg ist somit primär Ausdruck struktureller Einbindung und offensiver Aktivität.
 
 Im weiteren Kontext zeigt der Blick auf aktuelle Hockey-Analytics, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden: Eishockey ist im Vergleich zu anderen Sportarten trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
 Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren, stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen. Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
 
-Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben. 
+Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben (@xgoals_nhl, @forecasting_success, @nhl_team_valuation). 
 
 # Literaturverzeichnis {.unnumbered}
 
