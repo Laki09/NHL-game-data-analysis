@@ -248,6 +248,10 @@ Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch
 ```{r}
 #| echo: false
 #| warning: false
+#| fig-width: 5
+#| fig-height: 3
+#| out-width: 70%
+#| fig-align: center
 
 #Boxplot Tore nach Position für Lasse ;)
 player_stats %>%
@@ -268,7 +272,7 @@ player_stats %>%
 
 ## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
-Aus den Boxplots lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse (@fahrmeir_statistik_2016) durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind (@fahrmeir_statistik_2016):
+Aus dem Boxplot lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse (@fahrmeir_statistik_2016) durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind (@fahrmeir_statistik_2016):
 
 1. Normalverteilung der Residuen:
   Die Fehler des Modells müssen normalverteilt sein.
@@ -390,7 +394,7 @@ gh_ergebnisse <- player_stats %>%
 #| echo: false
 #| message: false
 #| warning: false
-#| fig.height: 5
+#| fig.height: 4
 #| fig.width: 8
 
 # flo hier bitte gh_ergebnisse plotten :)
