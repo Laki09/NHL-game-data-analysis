@@ -669,7 +669,7 @@ Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schr
 was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
 Es ist eine zunehmende Streuung der Residuen bei größeren vorhergesagten Werten erkennbar.
 Dies verletzt die Homoskedastizitätsannahme. Die Eignung eines linearen Regressionsmodells ist für diese Fragestellung also eingeschränkt.
-Beispielsweise wäre eine Poisson-Regression angemessener.
+Beispielsweise wäre eine Poisson-Regression angemessener[@poisson_regression].
 
 Es wird die Verteilungsannahme der Fehlerterme untersucht.
 Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
@@ -723,7 +723,7 @@ augment(mlr_M2) %>%
   labs(title = "Q-Q-Plot der Residuen",
        x = "Theoretische Quantile der Normalverteilung",
        y = "Empirische Quantile der standardisierten Residuen") +
-  theme_minimal()
+  theme_minimal() #
 ```
 Der QQ-Plot der standardisierten Residuen zeigt in diesem Modell eine bessere Annäherung an die rote Linie als im nicht aggregierten Fall.
 Im zentralen Bereich folgen die Residuen weitgehend der theoretischen Normalverteilung.
