@@ -629,7 +629,6 @@ tidy(mlr_M2) %>%
 
 
 # Ergebnisse und Schlussfolgerungen
-## Marius
 
 Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
 Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 
