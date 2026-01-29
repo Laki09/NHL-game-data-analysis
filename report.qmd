@@ -739,7 +739,7 @@ wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spiel
 
 # Fazit
 
-Ziel dieser Arbeit war es, empirisch zu untersuchen, welche Faktoren den Torerfolg in der NHL beeinflussen und ob die Schussfrequenz als zentraler Erfolgsfaktor ausreicht oder durch weitere Einflüsse wie Spielposition, Eiszeit und physische Merkmale ergänzt wird. Die Ergebnisse der explorativen Analyse und der inferenzstatistischen Verfahren zeichnen dabei ein konsistentes Gesamtbil:
+Ziel dieser Arbeit war es, empirisch zu untersuchen, welche Faktoren den Torerfolg in der NHL beeinflussen und ob die Schussfrequenz als zentraler Erfolgsfaktor ausreicht oder durch weitere Einflüsse wie Spielposition, Eiszeit und physische Merkmale ergänzt wird. Die Ergebnisse der explorativen Analyse und der inferenzstatistischen Verfahren zeichnen dabei ein konsistentes Gesamtbild:
 
 Die explorative Datenanalyse zeigte einen klaren positiven Zusammenhang zwischen Schussfrequenz und Torquote: Spieler, die häufiger abschließen, erzielen im Durchschnitt mehr Tore. Gleichzeitig wurde deutlich, dass dieser Zusammenhang nicht isoliert betrachtet werden kann, da insbesondere Spielposition und Eiszeit den Torerfolg maßgeblich beeinflussen.
 

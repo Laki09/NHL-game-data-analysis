@@ -47,6 +47,7 @@ install.packages(c(
   "patchwork",  # Layout für Plots
   "car",        # Levene-Test
   "rstatix"     # Games-Howell Test
+  "kableExtra". # Formatierung
 ))
 ```
 
