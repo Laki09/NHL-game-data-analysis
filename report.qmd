@@ -669,7 +669,7 @@ Die Residuen zeigen eine ausgeprägte Struktur in Form mehrerer paralleler, schr
 was auf die diskrete Natur der Zielvariable "goals" zurückzuführen ist. Das widerspricht einer Linearitätsannahme.
 Es ist eine zunehmende Streuung der Residuen bei größeren vorhergesagten Werten erkennbar.
 Dies verletzt die Homoskedastizitätsannahme. Die Eignung eines linearen Regressionsmodells ist für diese Fragestellung also eingeschränkt.
-Beispielsweise wäre eine Poisson-Regression angemessener[@poisson_regression].
+Beispielsweise wäre eine Poisson-Regression angemessener(@poisson_regression).
 
 Es wird die Verteilungsannahme der Fehlerterme untersucht.
 Dafür werden die standardisierten Residuen mit einer theoretischen Normalverteilung verglichen.
@@ -749,7 +749,7 @@ Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Schussfrequ
 Im weiteren Kontext zeigt der Blick auf aktuelle Hockey-Analytics, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden: Eishockey ist im Vergleich zu anderen Sportarten trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
 Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren, stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen. Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
 
-Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben. 
+Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben(@xgoals_nhl, @forecasting_success, @nhl_team_valuation). 
 
 # Literaturverzeichnis {.unnumbered}
 
