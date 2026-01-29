@@ -40,6 +40,7 @@ library(reshape2)
 library(broom)
 library(knitr)
 library(patchwork)
+set.seed(42)
 ```
 
 
@@ -656,6 +657,7 @@ also der Konstanz der Fehlerstreuung über den gesamten Wertebereich der Vorhers
 ```{r}
 #| echo: false
 augment(mlr_M) %>%
+  sample_frac(0.05) %>%
   ggplot(aes(x = .fitted, y = .resid)) +
   geom_point(alpha = 0.4) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
@@ -680,6 +682,7 @@ Diese ist insbesondere für Inferenzverfahren (Konfidenzintevalle und Hypothesen
 ```{r}
 #| echo: false
 augment(mlr_M) %>%
+  sample_frac(0.05) %>%
   ggplot(aes(sample = .std.resid)) +
   stat_qq() +
   stat_qq_line(color = "red") +

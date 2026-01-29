@@ -62,7 +62,7 @@ player_stats <- final_data %>%
   ungroup() %>%
   filter(games_played >= 15 & avg_timeOnIce_min >= 5)
 ```
-
+ahsdg vckzughal ibhilu
 ```{r}
 #| echo: false
 #| warning: false 
