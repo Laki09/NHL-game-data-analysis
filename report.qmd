@@ -1,6 +1,6 @@
 ---
 title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
-author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
+author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock (Gruppe 14)"
 lang: de
 format: 
   pdf:
