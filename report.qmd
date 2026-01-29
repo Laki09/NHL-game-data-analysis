@@ -724,14 +724,24 @@ Die Annahme unabhängiger Residuen erscheint plausibel, da die Analyse auf spiel
 Der Umstand, dass ein Spieler der in Vergangenheit gute Leistungen erbracht hat diese auch in Zukunft zeigen wird,
 wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spieler berücksichtigt.
 
+# Fazit
 
+Ziel dieser Arbeit war es, empirisch zu untersuchen, welche Faktoren den Torerfolg in der NHL beeinflussen und ob die Schussfrequenz als zentraler Erfolgsfaktor ausreicht oder durch weitere Einflüsse wie Spielposition, Eiszeit und physische Merkmale ergänzt wird. Die Ergebnisse der explorativen Analyse sowie der inferenzstatistischen Verfahren zeichnen dabei ein konsistentes Gesamtbild.
 
-Der Blick auf aktuelle Hockey-Analytics zeigt, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden.
-Eishockey ist im Vergleich zu anderen Sportarten Trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
-Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen.
-Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
-Angesichts rasant steigender Franchise Bewertungen und wachsender Profitabilität ist die NHL längst nicht mehr nur ein Sport, sondern ein Milliardenökosystem,
-in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben.
+Bereits die explorative Datenanalyse zeigte einen klaren positiven Zusammenhang zwischen der Anzahl der Schüsse und der Torquote. Spieler, die häufiger abschließen, erzielen im Durchschnitt mehr Tore. Gleichzeitig wurde deutlich, dass dieser Zusammenhang nicht isoliert betrachtet werden kann. Insbesondere die Eiszeit weist einen differenzierten Einfluss auf, während physische Merkmale wie Körpergewicht und -größe keinen klar positiven Effekt auf den Torerfolg erkennen lassen. Auch die Position scheinte einen signifikanten Einfluss zu haben. 
+
+Bei det Varianzanalyse bestätigte sich dieser Einfluss der Spielposition auf den Torerfolg. Die Welch-ANOVA zeigte hochsignifikante Unterschiede zwischen den Positionen, wobei sich diese Unterschiede nahezu ausschließlich zwischen Verteidigern und Stürmern manifestieren. Innerhalb der Stürmerpositionen (Center, Left Wing, Right Wing) konnten hingegen keine substanziellen Differenzen festgestellt werden. Dieses Ergebnis unterstreicht die Bedeutung positionsspezifischer Rollen innerhalb der Teamstruktur der NHL.
+
+Die multiple lineare Regression erlaubte eine genauere Quantifizierung der Einflussfaktoren. Auf Einzelspielebene erwies sich die Schussfrequenz als stärkster Prädiktor für erzielte Tore, während Hits einen signifikant negativen Effekt aufwiesen und das Körpergewicht keinen relevanten Einfluss zeigte. Das vergleichsweise niedrige Bestimmtheitsmaß verdeutlicht jedoch, dass der Torerfolg in einzelnen Spielen stark durch Zufall geprägt ist. Durch die Aggregation auf Spielerebene konnte diese Zufallskomponente deutlich reduziert werden. Das aggregierte Modell erklärte einen Großteil der Varianz und bestätigte, dass die langfristige Torproduktion eines Spielers maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
+
+Die Modellkritik zeigte zugleich die Grenzen linearer Regressionsmodelle für diese Fragestellung auf. Die Verletzung zentraler Annahmen, insbesondere aufgrund der diskreten Natur der Zielvariable „Tore“, schränkt die Aussagekraft der linearen Modelle ein und legt den Einsatz von Zählmodellen für weiterführende Analysen nahe. Dennoch liefern die Ergebnisse robuste und inhaltlich konsistente Erkenntnisse.
+
+Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Schussfrequenz ist der dominierende Treiber des Torerfolgs, entfaltet ihre Wirkung jedoch nur im Zusammenspiel mit ausreichender Eiszeit und einer offensiv geprägten Position. Physische Attribute spielen hingegen eine untergeordnete Rolle. Der Torerfolg in der NHL ist somit weniger das Ergebnis körperlicher Überlegenheit als vielmehr Ausdruck struktureller Einbindung und offensiver Aktivität.
+
+Im weiteren Kontext zeigt der Blick auf aktuelle Hockey-Analytics, dass zur Erklärung von Torerfolg in der NHL ähnliche Einflussfaktoren untersucht werden: Eishockey ist im Vergleich zu anderen Sportarten trefferarm. Tore auf Einzelspielebene sind daher ein stark verrauschtes Leistungsmaß.
+Auch moderne Modelle, die traditionelle mit fortgeschrittenen Statistiken kombinieren, stoßen auf eine obere Grenze der Prognosegenauigkeit bei Einzelspielen. Höhere Zuverlässigkeit wird erst über längere Zeiträume erreicht, beispielsweise bei Play-Off Serien.
+
+Bei unserer Analyse wurde deutlich, dass Eishockey in der NHL eine vielseitige Bandbreite an Analysepotential liefert. Somit ist es keineswegs verwunderlich, dass die NHL längst nicht mehr nur ein Sport ist. Angesichts rasant steigender Franchise-Bewertungen und wachsender Profitabilität handelt es sich vielmehr um ein Milliardenökosystem,in dem selbst kleinste Leistungsunterschiede erhebliche sportliche und ökonomische Konsequenzen haben. 
 
 # Literaturverzeichnis {.unnumbered}
 
