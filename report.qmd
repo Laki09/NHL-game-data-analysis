@@ -301,7 +301,7 @@ player_stats %>%
 
 ## Einfaktorielle Varianzanalyse: Schießen die verschiedenen Positionen unterschiedlich viele Tore?
 
-Aus dem Boxplot lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse (@fahrmeir_statistik_2016) durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Deswegen testen wir ob folgende Bedingungen erfüllt sind (@fahrmeir_statistik_2016):
+Aus dem Boxplot lässt sich vermuten, dass die Position einen signifikanten Einfluss auf die Torquote hat. Um das zu überprüfen, wollen wir eine Varianzanalyse (@fahrmeir_statistik_2016) durchführen. Zuerst müssen wir aber entscheiden, welche Varianzanalyse für unsere Daten brauchbar ist. Daher prüfen wir die Voraussetzungen für eine Varianzanalyse [@fahrmeir_statistik_2016]:
 
 1. Normalverteilung der Residuen:
   Die Fehler des Modells müssen normalverteilt sein.
@@ -357,9 +357,7 @@ Nach links gehen unsere Datenpunkte flach weg. Sie erreichen einen sogenannten B
 
 Nach rechts gehen unsere Datenpunkte in Form einer Kurve nach oben. Das lässt sich dadurch erklären, dass wenige Spieler sehr viele Tore schießen. 
 
-Die Residuen sind nicht normalverteilt. Die Gute Nachricht ist aber: Aufgrund der
-enormen größe des Datensatzes (N = 1730) und des Zentralen Grenzwertsatzes ist eine
-ANOVA gegenüber der “Nicht-Normalverteilung” robust
+Die Residuen sind nicht normalverteilt. Da der Stichprobenumfang (N = 1730) sehr groß ist, kann gemäß dem Zentralen Grenzwertsatz von einer Robustheit der ANOVA gegenüber Verletzungen der Normalverteilungsannahme ausgegangen werden.
 
 Um die Varianzhomogenität zu prüfen, führen wir einen Levene-Test (@levene_source) durch. Dabei wird im Grunde eine ANOVA durchgeführt, allerdings innerhalb der Positionen. 
 Hier gilt: Erreicht der Test einen p-Wert < 0.05, so ist die Annahme verletzt.
@@ -416,15 +414,12 @@ p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
 cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
 
-Der p-Wert `r p_val_welch` belegt, dass die Nullhypothese mit maximaler
-Sicherheit verworfen werden kann. Der beachtliche F-Wert von `r f_val_welch` unterstreicht
-dabei, dass die Varianz zwischen den Spielpositionen die Streuung innerhalb der
-Gruppen massiv übersteigt, was auf einen harten, systematischen Effekt der Position
-auf den Torerfolg hindeutet.
+
+Der extrem niedrige p-Wert `r p_val_welch` liefert starke statistische Evidenz gegen die Nullhypothese, weshalb diese verworfen wird. Der hohe F-Wert von `r f_val_welch` unterstreicht dabei, dass die systematische Varianz zwischen den Spielpositionen die zufällige Streuung innerhalb der Gruppen dominiert. Dies bestätigt einen signifikanten Einfluss der Position auf den Torerfolg.
 
 Wir wissen jetzt also, dass ein Signifikanter Unterschied existiert. Die Frage ist
 jetzt logischerweise: "Wo liegt dieser Unterschied?" Um das zu überprüfen führen wir
-post-hoc einen Games-Howell-Test (@games_howell) durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
+post-hoc einen Games-Howell-Test [@games_howell] durch. Der Games-Howell-Test ist ein Verfahren, das paarweise Mittelwertvergleiche zwischen Gruppen durchführt um herauszufinden welche Gruppen sich voneinander Unterscheiden.
 
 ```{r}
 #| echo: false
@@ -512,7 +507,7 @@ Während die Varianzanalyse (vgl. 3.1) zeigte, dass sich Positionen unterscheide
 
 Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert hochsignifikante Ergebnisse für alle leistungsbezogenen Variablen ($p < 0.001$). Der Koeffizienten-Plot (Abb. 1, rechts) verdeutlicht die Effektstärken:
 
-1. Schussvolumen: Die Variable shots ist der stärkste positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
+1. Schussvolumen: Die Variable shots ist der stärkste statistisch positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
 
 2. Physisches Spiel: Interessanterweise korreliert die Anzahl der Hits negativ mit dem Torerfolg ($\beta \approx -0.006$). Dies stützt die Hypothese, dass physisches Spiel primär in der Defensive (ohne Puckbesitz) stattfindet.
 
@@ -796,7 +791,7 @@ Die explorative Datenanalyse zeigte einen klaren positiven Zusammenhang zwischen
 
 Die Varianzanalyse bestätigte einen signifikanten Einfluss der Spielposition. Die Welch-ANOVA zeigte hochsignifikante Unterschiede zwischen Verteidigern und Stürmern, während innerhalb der Stürmerpositionen (Center, Left Wing, Right Wing) keine substanziellen Differenzen festgestellt wurden. Dies unterstreicht die Bedeutung positionsspezifischer Rollen innerhalb der Teamstruktur der NHL.
 
-Die multiple lineare Regression ermöglichte eine genauere Quantifizierung der Einflussfaktoren. Auf Einzelspielebene erwies sich die Schussfrequenz als stärkster Prädiktor für erzielte Tore, während Hits einen negativen Effekt aufwiesen und das Körpergewicht keinen relevanten Einfluss zeigte. Das niedrige Bestimmtheitsmaß verdeutlicht die hohe Zufallskomponente einzelner Spiele. Durch die Aggregation auf Spielerebene konnte diese deutlich reduziert werden, wobei das aggregierte Modell einen Großteil der Varianz erklärte und bestätigte, dass die langfristige Torproduktion maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
+Die multiple lineare Regression ermöglichte eine genauere Quantifizierung der Einflussfaktoren. Auf Einzelspielebene erwies sich die Schussfrequenz als stärkster statistische Prädiktor für erzielte Tore, während Hits einen negativen Effekt aufwiesen und das Körpergewicht keinen relevanten Einfluss zeigte. Das niedrige Bestimmtheitsmaß verdeutlicht die hohe Zufallskomponente einzelner Spiele. Durch die Aggregation auf Spielerebene konnte diese deutlich reduziert werden, wobei das aggregierte Modell einen Großteil der Varianz erklärte und bestätigte, dass die langfristige Torproduktion maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
 
 Die Modellkritik machte zugleich die Grenzen linearer Regressionsmodelle deutlich. Die diskrete Natur der Zielvariable „Tore“ schränkt deren Aussagekraft ein und legt den Einsatz von Zählmodellen nahe. Dennoch liefern die Ergebnisse robuste und konsistente Erkenntnisse.
 
