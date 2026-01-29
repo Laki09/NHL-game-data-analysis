@@ -25,7 +25,7 @@ format:
             colback=gray!10,
             colframe=gray!10,
             boxrule=0pt,
-            arc=0mm,
+            arc=3mm,
             left=6pt,
             right=6pt,
             top=6pt,
@@ -34,7 +34,7 @@ format:
         }
         
     geometry:
-      - top=10mm
+      - top=20mm
       - bottom=10mm
       - left=20mm
       - right=20mm
@@ -159,51 +159,69 @@ cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 Die Nullhypothese wird verworfen: Die Spielposition hat einen hochsignifikanten Einfluss auf die Torquote.
 
 Wo liegen die Unterschiede?
-
+\vspace{3mm}
 ```{r}
 #| echo: false
 #| warning: false
-#| fig-height: 3
+#| fig-height: 4
 #| fig-width: 6
 
-tidy(mlr_M2, conf.int = TRUE) %>%
-  filter(!str_detect(term, "Intercept|Position")) %>%
-  mutate(term = case_when(
-    term == "avg_timeOnIce_min" ~ "Eiszeit",
-    term == "avg_shots" ~ "Schüsse",
-    term == "avg_hits" ~ "Hits",
-    term == "weight_kg" ~ "Gewicht",
-    TRUE ~ term
-  )) %>%
-  ggplot(aes(x = estimate, y = reorder(term, estimate))) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
-  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2) +
-  geom_point(size = 3, color = "darkblue") +
-  labs(title = "Einflussfaktoren auf die Torquote", x = "Effektstärke (Beta)", y = "") +
-  theme_poster
+gh_ergebnisse <- player_stats %>%
+  games_howell_test(avg_goals ~ primaryPosition)
+
+ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.5) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue", linewidth = 0.3) +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Games-Howell Post-hoc Test",
+    subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
+    x = "Mittelwertdifferenz (ø Tore)",
+    y = "Vergleich"
+  ) +
+  theme_minimal() +
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 12),    
+    plot.subtitle = element_text(size = 10),
+    axis.title = element_text(size = 10),
+    axis.text.x = element_text(size = 8),
+    axis.text.y = element_text(size = 8)
+  )
 ```
 
 ```{=latex}
 \end{tcolorbox}
 ```
-
+\vspace{6mm}
+```{=latex}
 \begin{tcolorbox}[posterbox]
+```
 
 \begin{center}
 {\normalsize \textbf{Fazit}}
 \end{center}
 
-- Schussfrequenz ist der stärkste Prädiktor für Torerfolg, wirkt jedoch im Zusammenspiel mit Eiszeit und Position.
+Aktivität schlägt Physis:
 
-- Eiszeit und Spielposition beeinflussen die Torquote signifikant, während Gewicht und Körpergröße keinen stabilen Effekt zeigen.
+Das Schussvolumen ist der stärkste Prädiktor: Ein zusätzlicher Schuss steigert die Torerwartung um ~8,7 %. Körpermaße wie Gewicht und Größe haben hingegen keinen signifikanten oder stabilen Einfluss auf den Torerfolg. 
+\vspace{3mm}
 
-- Verteidiger erzielen signifikant weniger Tore als Stürmer; innerhalb der Stürmerpositionen bestehen keine relevanten Unterschiede.
+Defensiv-Indikator Hits:
 
-- Auf Einzelspielebene ist Torerfolg stark zufallsbehaftet, aggregierte Modelle erklären hingegen einen Großteil der Varianz.
+Die Anzahl der Hits korreliert negativ mit dem Torerfolg. Ein hohes Maß an physischem Spiel ist primär ein Indikator für fehlenden Puckbesitz und somit eine defensive Notwendigkeit statt offensiver Stärke. 
+\vspace{3mm}
 
-- Lineare Modelle zeigen methodische Grenzen bei diskreten Torwerten, bestätigen jedoch robust die zentrale Rolle von Aktivität und Position.
+Zufall vs. Konstanz:
 
+Auf Einzelspielebene ist die Varianz enorm (R 
+2
+ =0,14), da Tore seltene, zufallsbehaftete Ereignisse sind. Aggregiert auf Spielerebene lässt sich die Torquote jedoch zu 80 % ($R^2 = 0,79$) durch Schussfrequenz, Eiszeit und Position erklären.
+\vspace{3mm}
+
+```{=latex}
 \end{tcolorbox}
+```
 
 \newpage
 
@@ -326,6 +344,7 @@ Um die Treiber des Torerfolgs zu isolieren, wurden zwei Modelle berechnet: Die
 Spielebene (unmittelbare Leistung) und die Spielerebene (øTore pro Spiel; hier zu
 sehen). Wir nutzen folgendes Regressionsmodell:
 
+\small 
 $$
 \begin{aligned}
 Goals_i &= \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i \\
@@ -391,16 +410,25 @@ p3 + p4
 ```{=latex}
 \begin{tcolorbox}[posterbox]
 ```
-Aktivität schlägt Physis: Das Schussvolumen ist der stärkste Prädiktor. Ein zusätzlicher Schuss steigert die Torerwartung um ~8,7 %. Das Körpergewicht hat hingegen keinen signifikanten Einfluss.
+\begin{center}
+{\normalsize \textbf{Überprüfung der Regressionsannahmen}}
+\end{center}
 
-Defensiv-Indikator Hits: Die Anzahl der Hits korreliert negativ mit dem Torerfolg. Physisches Spiel ist primär ein Indikator für fehlenden Puckbesitz.
+Normalverteilung der Residuen: 
 
-Zufall vs. Konstanz: Auf Spielebene ist die Varianz enorm (R 
-2
- =0,14), da Tore seltene Ereignisse sind. Aggregiert auf Spielerebene lässt sich die Torquote jedoch zu 80 % (R 
-2
- =0,79) durch Schussfrequenz, Eiszeit und Position erklären.
+Im Q-Q-Plot sehen wir, dass die Residuen bis auf extreme Randwerte normalverteilt sind.
+\vspace{3mm}
+Varianzstabilität: 
 
+Das Rauschen einzelner Spiele wird geglättet, was die Homoskedastizität (konstante Fehlervarianz) verbessert.
+\vspace{3mm}
+Linearität: 
+
+Der Zusammenhang zwischen durchschnittlichen Schüssen und Toren ist hochgradig linear ($R^2 = 0,79$), was die Modellwahl theoretisch rechtfertigt.
+\vspace{3mm}
+
+Die Unabhängigkeit ist durch die Aggregation auf einen Wert pro Spieler gewährleistet; Mehrfachmessungen derselben Person wurden eliminiert. 
+\vspace{3mm}
 ```{r}
 #| echo: false
 augment(mlr_M2) %>%
@@ -408,10 +436,11 @@ augment(mlr_M2) %>%
   stat_qq() +
   stat_qq_line(color = "red") +
   labs(title = "Q-Q-Plot der Residuen",
-       x = "Theoretische Quantile der Normalverteilung",
-       y = "Empirische Quantile der standardisierten Residuen") +
+       x = "Theoretische Quantile",
+       y = "Standardisierten Residuen") +
   theme_minimal() #
 ```
+
 
 ```{=latex}
 \end{tcolorbox}
