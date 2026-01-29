@@ -1,5 +1,5 @@
 ---
-title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL. (Gruppe 14)"
+#title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL"
 format: 
   pdf:
     documentclass: scrartcl
@@ -14,19 +14,23 @@ format:
         \pagenumbering{gobble}
         \setkomafont{title}{\normalfont\bfseries\Large}
         \RedeclareSectionCommand[
-          beforeskip=6pt,
-          afterskip=4pt
+          beforeskip=4pt,
+          afterskip=2pt
         ]{section}
+       
         
         
     geometry:
-      - top=0mm
+      - top=10mm
       - bottom=10mm
       - left=20mm
       - right=20mm
       - heightrounded
 bibliography: ../referenzen.bib
 ---
+\begin{center}
+{\large \textbf{Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL}}
+\end{center}
 
 ```{r}
 #| echo: false
@@ -105,25 +109,17 @@ player_stats <- final_data %>%
 mlr_M1 <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
 mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
 ```
-# Motivation
-habbababbababbababababbbbbabbababbabbababba
+\begin{center}
+{\normalsize \textbf{Motivation}}
+\vspace{-3mm}
+\end{center}
 
-bababbaba
+"You miss 100 percent of the shots you don't take." Dieses Zitat der Eishockey-Legende Wayne Gretzky impliziert, dass die Schussquote hauptursächlich für den Torerfolg in der NHL - der höchsten amerikanischen Eishockey-Liga - ist. Doch ist dem wirklich so? Als interessierte Verfolger des Eishockeysports wollen wir der Frage, was einen erfolgreichen Torschützen in der NHL ausmacht, in diesem Projekt genauer auf den Grund gehen.
 
-babbaba
-
-hababbaba
-
-hababbabab
-
-# ANOVA
-alia
-
-iacta
-
-est
-
-!
+\begin{center}
+{\normalsize \textbf{ANOVA}}
+\end{center}
+Um den Einfluss der Position auf die Torquote zu prüfen, wurden die Voraussetzungen für eine ANOVA getestet. Da die Varianzen ungleich sind, wurde eine Welch-ANOVA durchgeführt:
 ```{r}
 #| echo: false
 #| message: false
@@ -138,6 +134,9 @@ p_val_welch <- format.pval(welch_result$p.value, eps = 0.001)
 
 cat(paste0("Ergebnis Welch-ANOVA: F = ", f_val_welch, ", p = ", p_val_welch))
 ```
+Die Nullhypothese wird verworfen: Die Spielposition hat einen hochsignifikanten Einfluss auf die Torquote.
+
+Wo liegen die Unterschiede?
 
 ```{r}
 #| echo: false
@@ -162,7 +161,9 @@ tidy(mlr_M2, conf.int = TRUE) %>%
   labs(title = "Einflussfaktoren auf die Torquote", x = "Effektstärke (Beta)", y = "") +
   theme_poster
 ```
-# Fazit
+\begin{center}
+{\normalsize \textbf{Fazit}}
+\end{center}
 
 - Schussfrequenz ist der stärkste Prädiktor für Torerfolg, wirkt jedoch im Zusammenspiel mit Eiszeit und Position.
 
@@ -173,7 +174,6 @@ tidy(mlr_M2, conf.int = TRUE) %>%
 - Auf Einzelspielebene ist Torerfolg stark zufallsbehaftet, aggregierte Modelle erklären hingegen einen Großteil der Varianz.
 
 - Lineare Modelle zeigen methodische Grenzen bei diskreten Torwerten, bestätigen jedoch robust die zentrale Rolle von Aktivität und Position.
-
 
 \newpage
 
@@ -237,15 +237,12 @@ ggplot(pearson_long_C, aes(x = Var1, y = Var2, fill = value)) +
 
 ```
 
-# Multiple Lineare Regression
-  
-das
-
-könnte 
-
-knapp
-
-werden
+\begin{center}
+{\normalsize \textbf{Multiple Lineare Regression}}
+\end{center}
+Um die Treiber des Torerfolgs zu isolieren, wurden zwei Modelle berechnet: Die
+Spielebene (unmittelbare Leistung) und die Spielerebene (øTore pro Spiel; hier zu
+sehen). Wir nutzen folgendes Regressionsmodell:
 
 $$
 \begin{aligned}
@@ -307,6 +304,15 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
 p3 + p4
 ```
 
+Aktivität schlägt Physis: Das Schussvolumen ist der stärkste Prädiktor. Ein zusätzlicher Schuss steigert die Torerwartung um ~8,7 %. Das Körpergewicht hat hingegen keinen signifikanten Einfluss.
+
+Defensiv-Indikator Hits: Die Anzahl der Hits korreliert negativ mit dem Torerfolg. Physisches Spiel ist primär ein Indikator für fehlenden Puckbesitz.
+
+Zufall vs. Konstanz: Auf Spielebene ist die Varianz enorm (R 
+2
+ =0,14), da Tore seltene Ereignisse sind. Aggregiert auf Spielerebene lässt sich die Torquote jedoch zu 80 % (R 
+2
+ =0,79) durch Schussfrequenz, Eiszeit und Position erklären.
 ```{r}
 #| echo: false
 augment(mlr_M2) %>%
