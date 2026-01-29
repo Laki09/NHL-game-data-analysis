@@ -218,12 +218,37 @@ pearson_long <- player_stats %>%
     )
     melt(cor_mat)
   }) %>%
-  ungroup()
+  ungroup() %>%
+
+mutate(
+    # Wir wenden case_when auf Var1 UND Var2 an
+    Var1 = case_when(
+      Var1 == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+      Var1 == "avg_shots" ~ "Ø Schüsse",
+      Var1 == "avg_hits" ~ "Ø Hits",
+      Var1 == "avg_goals" ~ "Ø Tore",
+      Var1 == "weight_kg" ~ "Gewicht (kg)",
+      Var1 == "height_cm" ~ "Größe (cm)",
+      Var1 == "games_played" ~ "Spiele",
+      TRUE ~ as.character(Var1)
+    ),
+    Var2 = case_when(
+      Var2 == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+      Var2 == "avg_shots" ~ "Ø Schüsse",
+      Var2 == "avg_hits" ~ "Ø Hits",
+      Var2 == "avg_goals" ~ "Ø Tore",
+      Var2 == "weight_kg" ~ "Gewicht (kg)",
+      Var2 == "height_cm" ~ "Größe (cm)",
+      Var2 == "games_played" ~ "Spiele",
+      TRUE ~ as.character(Var2)
+    )
+  )
+
 
 # Facet-Heatmap plotten
 ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   geom_tile(color = "white") +
-  geom_text(aes(label = round(value, 2)), size = 2) +
+  geom_text(aes(label = round(value, 2)), size = 1.8) +
   scale_fill_gradient2(
     low = "blue", mid = "white", high = "red",
     midpoint = 0, limit = c(-1, 1),
@@ -232,11 +257,15 @@ ggplot(pearson_long, aes(x = Var1, y = Var2, fill = value)) +
   facet_wrap(~ primaryPosition) +
   theme_minimal() +
   theme(
-    base_size = 5,
+    base_size = 8,
     axis.text.x = element_text(size = 6, angle = 45, hjust = 1),
     axis.text.y = element_text(size = 6),
     axis.title.x = element_blank(),
-    axis.title.y = element_blank()
+    axis.title.y = element_blank(),
+    strip.text = element_text(size = 8),
+    legend.title = element_text(size = 6),  # Skalen-Titel kleiner
+    legend.text = element_text(size = 6),   # Skalen-Zahlen kleiner
+    plot.title = element_text(size = 10) # Haupttitel kleiner
   ) +
   ggtitle("Korrelations-Heatmaps nach Position")
 
@@ -260,15 +289,24 @@ Da genau dieser Zusammenhang zwischen den erzielten Toren und der Position durch
 player_stats %>%
   filter(primaryPosition != "G") %>%
   ggplot(aes(x = primaryPosition, y = avg_goals, fill = primaryPosition)) +
-  geom_boxplot(outlier.alpha = 0.4) +
-  geom_jitter(width = 0.15, alpha = 0.3) +
+  geom_boxplot(outlier.shape = NA, alpha = 0.7, lwd = 0.3) +
+  geom_jitter(width = 0.2, alpha = 0.2, size = 0.5) +
   labs(
     title = "Verteilung der Tore nach Position",
-    x = "Position",
-    y = "Durchschnittliche Tore pro Spiel"
+    x = NULL, # blank element
+    y = NULL,
+    fill = "Position"
   ) +
-  theme_minimal()
-
+  theme_minimal() +
+  theme (
+    base_size = 8,
+    axis.title.x = element_blank(),
+    axis.title.y = element_blank(),
+    strip.text = element_text(size = 8),
+    legend.title = element_text(size = 8),  # Skalen-Titel kleiner
+    legend.text = element_text(size = 8),   # Skalen-Zahlen kleiner
+    plot.title = element_text(size = 12) # Haupttitel kleiner
+  )
 ```
 
 # Statistische Methoden
@@ -292,21 +330,40 @@ vergleichen die Verteilung unserer Werte mit einer theoretischen Normalverteilun
 
 ```{r}
 #| echo: false
-#| message: false
+#| warning: false
+#| fig-width: 5
+#| fig-height: 3
+#| out-width: "70%"
+#| fig-align: "center"
 
-# Visuelle Prüfung Normalverteilung der Residuen
-model_qq<- aov(avg_goals ~ primaryPosition, data = player_stats) #model erstellen
+# Modell berechnen
+model_qq <- aov(avg_goals ~ primaryPosition, data = player_stats)
 
-# par() um globale textgröße zu senken (nur für diesen Plot)
-op <- par(cex.main = 0.8, cex.lab = 0.8, cex.axis = 0.7)
+# Wir extrahieren die standardisierten Residuen für ggplot
+qq_data <- data.frame(std_resid = rstandard(model_qq))
 
-plot(model_qq, which = 2, title, "QQ_Residuen", caption = "", sub = "")
-
-par(op) # setzt Grafik-Einstellungen wieder zurück
-
-# bei so großem datensatz anova sehr robust vgl. S.490 oben
-
+ggplot(qq_data, aes(sample = std_resid)) +
+  # Rote Referenzlinie
+  geom_qq_line(color = "red", lwd = 0.5) +
+  # Die Punkte (Größe und Transparenz passend zu deinen anderen Plots)
+  geom_qq(size = 0.9, alpha = 0.6) +
+  # Deutsche Beschriftung
+  labs(
+    title = "Q-Q Plot der Residuen",
+    x = "Theoretische Quantile",
+    y = "Standardisierte Residuen"
+  ) +
+  theme_minimal() +
+  # DEINE STANDARD-EINSTELLUNGEN:
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 10), # WICHTIG: Nicht fett (Standard)
+    axis.title = element_text(size = 8),  # Hier brauchen wir Achsentitel
+    axis.text = element_text(size = 6),
+    strip.text = element_text(size = 8)
+  )
 ```
+
 
 Die gestrichelte Gerade zeigt eine Normalverteilung an. Zwei Dinge lassen sich hier klar erkennen:
 
@@ -399,22 +456,30 @@ gh_ergebnisse <- player_stats %>%
 #| warning: false
 #| fig.height: 4
 #| fig.width: 8
+#| out-width: "100%"
 
 # flo hier bitte gh_ergebnisse plotten :)
 
 # Visualisierung der Differenzen
 ggplot(gh_ergebnisse, aes(x = estimate, y = paste(group1, "vs", group2))) +
-  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.8) +
-  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "red", size = 0.5) +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue", linewidth = 0.3) +
   geom_point(color = "darkblue", size = 2) +
   labs(
     title = "Games-Howell Post-hoc Test",
     subtitle = "Paarweise Vergleiche der Torquoten (95% Konfidenzintervall)",
-    x = "Mittelwertdifferenz (avg_goals)",
+    x = "Mittelwertdifferenz (ø Tore)",
     y = "Vergleich"
   ) +
   theme_minimal() +
-  theme(axis.text.y = element_text(size = 10))
+  theme(
+    base_size = 8,
+    plot.title = element_text(size = 12),    
+    plot.subtitle = element_text(size = 10),
+    axis.title = element_text(size = 10),
+    axis.text.x = element_text(size = 8),
+    axis.text.y = element_text(size = 8)
+  )
 ```
 
 Das Ergebnis verdeutlicht die Struktur der Torquote in der NHL; Während sich die
@@ -499,13 +564,18 @@ Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies i
 
 # Plot 1: Boxplot
 p1 <- ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
-  geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
+  geom_boxplot(alpha = 0.7, show.legend = FALSE, outlier.shape = NA) + 
   labs(
     title = "Schüsse vs. Tore",
     x = "Erzielte Tore",
     y = "Schüsse"
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 # Plot 2: Koeffizienten
 p2 <- tidy(mlr_M, conf.int = TRUE) %>%
@@ -527,7 +597,7 @@ p2 <- tidy(mlr_M, conf.int = TRUE) %>%
   # 0 rausnehmen
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
   #Fehlerbalken, Konfidenz
-  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray20") +
+  geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "steelblue") +
   #Schätzwerte als Punkte
   geom_point(alpha = 0.7, size = 3, color = "darkblue") +
   labs(
@@ -535,7 +605,12 @@ p2 <- tidy(mlr_M, conf.int = TRUE) %>%
     x = "Beta-Koeffizienten",
     y = ""
     ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 p1 + p2
 ```
@@ -587,12 +662,17 @@ p3 <- ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosi
   geom_point(alpha = 0.5) +
   geom_smooth(method = "lm", se = FALSE) +
   labs(
-    title = "Schüsse vs. Tore (Ø)",
+    title = "Ø Schüsse vs. Ø Tore",
     x = "Ø Schüsse",
     y = "Ø Tore"
   ) +
   theme_minimal() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom") +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 
 # Plot 2: Koeffizienten
@@ -600,9 +680,9 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
   filter(term != "(Intercept)") %>%
   
   mutate(term = case_when(
-    term == "avg_timeOnIce_min" ~ "Eiszeit (Ø min)",
-    term == "avg_shots" ~ "Schüsse (Ø)",
-    term == "avg_hits" ~ "Hits (Ø)",
+    term == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+    term == "avg_shots" ~ "Ø Schüsse",
+    term == "avg_hits" ~ "Ø Hits",
     term == "weight_kg" ~ "Gewicht (kg)",
     term == "primaryPositionLW" ~ "LW",
     term == "primaryPositionRW" ~ "RW",
@@ -614,13 +694,18 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
   ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
   geom_point(alpha = 0.7, size = 3, color = "darkblue") + 
-  geom_errorbarh(height = 0.2, color = "gray20") +
+  geom_errorbarh(height = 0.2, color = "steelblue") +
   labs(
     title = "Effektstärken (Modell 2)",
     x = "Beta-Koeffizienten",
     y = ""
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 p3 + p4
 ```
@@ -633,10 +718,10 @@ p3 + p4
 tidy(mlr_M2) %>%
   select(term, estimate, p.value) %>%
   mutate(term = case_when(
-    term == "avg_timeOnIce_min" ~ "Eiszeit (Ø min)",
-    term == "avg_shots" ~ "Schüsse (Ø)",
+    term == "avg_timeOnIce_min" ~ "Ø Eiszeit (min)",
+    term == "avg_shots" ~ "Ø Schüsse",
     term == "weight_kg" ~ "Gewicht (kg)",
-    term == "avg_hits" ~ "Hits (Ø)",
+    term == "avg_hits" ~ "Ø Hits",
     term == "primaryPositionLW" ~ "LW",
     term == "primaryPositionRW" ~ "RW",
     term == "primaryPositionD" ~ "D",
