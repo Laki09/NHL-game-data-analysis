@@ -17,7 +17,7 @@ format:
       - bottom=15mm
       - left=15mm
       - right=15mm
-bibliography: referenzen.bib
+bibliography: ../referenzen.bib
 ---
 
 ```{r}
@@ -40,8 +40,8 @@ theme_poster <- theme_minimal(base_size = 16) +
         title = element_text(size = 18, face = "bold"))
 
 # Daten laden & bereinigen
-skater_stats <- read_csv("game_skater_stats.csv")
-player_info <- read_csv("player_info.csv")
+skater_stats <- read_csv("../data/game_skater_stats.csv")
+player_info <- read_csv("../data/player_info.csv")
 
 final_data <- skater_stats |>
   left_join(player_info, by = "player_id") |> 
