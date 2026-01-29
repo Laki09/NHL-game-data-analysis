@@ -664,7 +664,12 @@ p3 <- ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosi
     y = "Ø Tore"
   ) +
   theme_minimal() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom") +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 
 # Plot 2: Koeffizienten
@@ -692,7 +697,12 @@ p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
     x = "Beta-Koeffizienten",
     y = ""
   ) +
-  theme_minimal()
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14),    # Titel größer
+    axis.title = element_text(size = 12),     # Achsen-Titel
+    axis.text = element_text(size = 10)       # Achsen-Zahlen
+  )
 
 p3 + p4
 ```
