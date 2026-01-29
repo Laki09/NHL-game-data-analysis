@@ -861,25 +861,24 @@ wird durch die Aggregation der Spieldaten in eine einzelne Beobachtung pro Spiel
 
 
 # Fazit
-Ziel der vorliegenden Untersuchung war es, die Determinanten des Torerfolgs in der NHL empirisch zu analysieren. Im Zentrum stand die Frage, ob die Schussfrequenz als alleiniger Prädiktor eine hinreichende Erklärungskraft besitzt oder ob sie durch kontextuelle Faktoren wie Spielposition, Eiszeit und biometrische Merkmale erweitert werden muss. Die Synthese aus explorativer Datenanalyse und inferenzstatistischen Verfahren liefert hierzu empirisch belastbare Evidenz.
+Die Ergebnisse der explorativen Analyse und der inferenzstatistischen Verfahren zeichnen ein konsistentes Gesamtbild zur Beantwortung der Leitfrage, was den Torerfolg in der NHL am meisten treibt.
 
-Die explorative Analyse offenbarten eine positive Korrelation zwischen der Schussfrequenz und der Anzahl erzielter Tore. Eine isolierte Betrachtung dieses Zusammenhangs erweist sich jedoch als unzureichend, da Kovariablen – insbesondere die Spielposition und die durchschnittliche Eiszeit – den Torerfolg maßgeblich moderieren.
+Bereits die explorative Datenanalyse deutete auf einen klaren positiven Zusammenhang zwischen Schussfrequenz und Torquote hin: Spieler, die häufiger abschließen, erzielen im Durchschnitt mehr Tore. Gleichzeitig wurde deutlich, dass dieser Zusammenhang keineswegs isoliert betrachtet werden darf.
 
-Mittels Varianzanalyse konnte der signifikante Einfluss der Spielposition statistisch abgesichert werden. Die Ergebnisse der Welch-ANOVA belegen hochsignifikante Diskrepanzen in der Torproduktivität zwischen Verteidigern und Stürmern, während innerhalb der Stürmerkategorien (Center, Left Wing, Right Wing) keine substanziellen Leistungsunterschiede detektiert wurden. Dies quantifiziert die Relevanz positionsspezifischer Anforderungsprofile innerhalb der taktischen Struktur der NHL.
+Die Varianzanalyse konkretisierte diesen Eindruck durch den Nachweis eines ausgeprägten Positionseffekts. Die Welch-ANOVA offenbarte hochsignifikante Unterschiede zwischen Verteidigern und Stürmern, während innerhalb der Stürmerpositionen (Center, Left Wing, Right Wing) keine statistisch relevanten Differenzen festgestellt wurden. Dies unterstreicht die Bedeutung positionsspezifischer Rollen innerhalb der Teamstruktur.
 
-Die multiple lineare Regression erlaubte eine präzisere Gewichtung der Einflussfaktoren. Auf der Ebene von Einzelspielen identifizierte das Modell die Schussfrequenz als stärksten statistischen Prädiktor, während physisches Spiel (operationalisiert durch Hits) einen negativen Effekt aufwies und das Körpergewicht keinen signifikanten Erklärungsbeitrag leistete. Das vergleichsweise niedrige Bestimmtheitsmaß auf Einzelspielebene reflektiert die hohe stochastische Komponente des Eishockeysports. Durch die Aggregation der Daten auf Spielerebene konnte die unerklärte Varianz jedoch drastisch reduziert werden; das aggregierte Modell bestätigt, dass die langfristige Torproduktion primär durch das Zusammenspiel aus Schussvolumen, Eiszeit und Position determiniert wird.
+Zur genaueren Quantifizierung dieser Einflussfaktoren diente die multiple lineare Regression. Auf Einzelspielebene identifizierte das Modell die Schussfrequenz als stärksten Prädiktor, während physische Attribute wie das Körpergewicht keinen relevanten Einfluss zeigten. Zwar verdeutlichte das niedrige Bestimmtheitsmaß die hohe Zufallskomponente einzelner Spiele, doch konnte durch die Aggregation auf Spielerebene die Erklärungskraft drastisch gesteigert werden. Das aggregierte Modell bestätigte, dass die langfristige Torproduktion maßgeblich durch Schussfrequenz, Eiszeit und Position bestimmt wird.
 
-Kritisch anzumerken bleibt, dass die diskrete Verteilung der Zielvariable „Tore“ die Anwendungsvoraussetzungen linearer Regressionsmodelle tangiert, was methodisch für den Einsatz von generalisierten linearen Modellen (z. B. Poisson-Regression) spricht. Ungeachtet dieser methodischen Limitation erweisen sich die Kernbefunde als robust.
+Methodisch stieß die lineare Regression aufgrund der diskreten Natur der Zielvariable an ihre Grenzen, was den potentiellen Mehrwert von Zählmodellen (z. B. Poisson) nahelegt. Diese Einschränkung deckt sich mit Erkenntnissen moderner Hockey-Analytics: Da Eishockey ein trefferarmer Sport („Low-Scoring-Game“) ist, unterliegen Tore auf Einzelspielebene einer hohen Stochastik, weshalb selbst fortgeschrittene Modelle erst über längere Zeiträume hohe Prognosegüte erreichen.
 
-Zusammenfassend lässt sich festhalten: Die Schussfrequenz ist die dominierende Determinante des Torerfolgs, entfaltet ihre Wirkung jedoch primär in Interaktion mit hinreichender Eiszeit und einer offensiv ausgerichteten Positionsrolle. Physische Attribute sind von untergeordneter Bedeutung; Torerfolg ist folglich weniger eine Frage der Konstitution, sondern das Resultat struktureller Einbindung und offensiver Aktivität.
-
-Die Einbettung in den aktuellen Forschungsstand der Hockey Analytics verdeutlicht, dass Tore auf Einzelspielebene ein stark verrauschtes Leistungsmaß darstellen. Selbst komplexe Modelle stoßen hier an Prognosegrenzen, während sich die Reliabilität über größere Stichproben (bspw. Play-off-Serien) signifikant erhöht.
+Zusammenfassend lässt sich die Fragestellung eindeutig beantworten: Die Schussfrequenz ist der dominierende Treiber des Torerfolgs, entfaltet ihre Wirkung jedoch nur im Zusammenspiel mit ausreichender Eiszeit und einer offensiv geprägten Position. Physische Attribute spielen dagegen eine untergeordnete Rolle.
 
 Die Untersuchung unterstreicht das enorme analytische Potenzial der NHL-Daten. Dies ist von hoher Relevanz, da die Liga längst über den reinen Sportbetrieb hinausgewachsen ist. Angesichts steigender Franchise-Bewertungen hat sich die NHL zu einem hochkapitalisierten Wirtschaftszweig entwickelt, in dem selbst marginale Leistungsunterschiede gravierende sportliche und ökonomische Konsequenzen implizieren [@xgoals_nhl; @forecasting_success; @nhl_team_valuation].
 
 # Erklärung zu Hilfsmitteln {.unnumbered}
 Für die Erstellung von Teilen des R-Codes sowie zur sprachlichen Überarbeitung und Korrektur einzelner Textpassagen wurden Large Language Models verwendet [@chatgpt; @gemini].
 
+\newpage
 
 # Literaturverzeichnis {.unnumbered}
 
