@@ -1,6 +1,7 @@
 ---
 title: "Nur wer schießt, gewinnt? Eine empirische Untersuchung zur Bedeutung von Schussfrequenz und Position für den Torerfolg in der NHL."
 author: "Levin Back, Lasse Funkel, Lars Höll, Florian Poschner, Marius Prock"
+lang: de
 format: 
   pdf:
     documentclass: scrartcl
@@ -429,30 +430,24 @@ gezeigten Boxplots.
 
 
 ## Multiple Lineare Regression.
-### Erklärung des Modells
-Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den Einfluss mehrerer unabhängiger Variablen (wie Schüsse, Eiszeit, Position) gleichzeitig auf eine abhängige Variable (Tore) zu analysieren. Der große Vorteil gegenüber einfachen Korrelationen ist, dass wir den isolierten Effekt einer Variable schätzen können, während die anderen Einflussfaktoren rechnerisch konstant gehalten werden (Ceteris Paribus). Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben:
+### Methoden: Erklärung des Modells
+Um zu untersuchen, welche Faktoren die Trefferquote beeinflussen, verwenden wir die Multiple Lineare Regression. Dieses Verfahren ermöglicht es uns, den isolierten Effekt einer unabhängigen Variable (z. B. Schüsse) auf die abhängige Variable (Tore) zu schätzen, während alle anderen Einflussfaktoren rechnerisch konstant gehalten werden (*Ceteris-paribus*-Effekt) [@fahrmeir_statistik_2016].
+Das zugrundeliegende Modell lässt sich formal wie folgt beschreiben [@hedderich_sachs_2016]:
 $$Goals_i = \beta_0 + \beta_1 \cdot Shots_i + \beta_2 \cdot Hits_i + \beta_3 \cdot TimeOnIce_i + \beta_4 \cdot Weight_i + \beta_5 \cdot Position_i + \epsilon_i$$
 Hierbei repräsentiert $\beta_0$ den Achsenabschnitt (Intercept) und $\beta_1$ bis $\beta_5$ die sogenannten Regressionskoeffizienten. 
-Der Fehlerterm $\epsilon_i$ repräsentiert die stochastische Störgröße. Sie fängt alle Einflüsse auf den Torerfolg ab, die nicht durch unsere Variablen erklärt werden, sowie den reinen Zufall. Wir nehmen für das Modell theoretisch an, dass dieser Fehlerterm normalverteilt ist mit einem Erwartungswert von Null ($\epsilon_i \sim N(0, \sigma^2)$).
+Der Fehlerterm $\epsilon_i$ repräsentiert die stochastische Störgröße (Zufall und unerklärte Varianz). Wir nehmen theoretisch an, dass dieser Fehlerterm normalverteilt ist ($\epsilon_i \sim N(0, \sigma^2)$) und eine konstante Varianz aufweist (Homoskedastizität).
 
 Wir führen die Analyse auf zwei Ebenen durch:
 
-Modell A (Spiel-Ebene): Analyse jedes einzelnen Spielereinsatzes. Hierbei betrachten wir die unmittelbare Leistung in einem Spiel.
+1.  **Modell A (Spiel-Ebene):** Analyse jedes einzelnen Spielereinsatzes (unmittelbare Leistung).
 
-Modell B (Spieler-Ebene): Analyse der durchschnittlichen Saisonleistung pro Spieler (aggregierte Daten). Dies reduziert zufällige Schwankungen einzelner Spiele.
+2.  **Modell B (Spieler-Ebene):** Analyse der durchschnittlichen Saisonleistung (aggregierte Daten zur Reduktion von Zufallsschwankungen).
 
-Voraussetzungen des Modells:
-Damit die Ergebnisse der Regression (insbesondere die p-Werte und Konfidenzintervalle) gültig sind, müssen theoretisch vier zentrale Annahmen erfüllt sein (Gauss-Markov-Annahmen):
+**Voraussetzungen des Modells:** Damit die statistischen Inferenzschlüsse gültig sind, müssen die Gauss-Markov-Annahmen erfüllt sein [@fahrmeir_statistik_2016]. Dazu zählen: (1) **Linearität** des Zusammenhangs,
+(2) **Unabhängigkeit** der Fehlerterme,
+(3) **Homoskedastizität** (konstante Varianz) [@regorz_2024_homoskedastizitaet], sowie
+(4) **Normalverteilung** der Residuen. Eine grafische Überprüfung dieser Annahmen erfolgt im Rahmen der Modelldiagnose in Abschnitt 4 unter Zuhilfenahme von Residual- und Q-Q-Plots [@pennstate_residuals_source; @ford_qqplots_source].
 
-1) Linearität: Es besteht ein linearer Zusammenhang zwischen den unabhängigen Variablen und der abhängigen Variable.
-
-2) Unabhängigkeit der Fehler: Die Residuen (Fehler) dürfen nicht miteinander korrelieren (keine Clusterbildung).
-
-3) Homoskedastizität: Die Varianz der Fehler sollte über den gesamten Wertebereich konstant sein.
-
-4) Normalverteilung der Fehler: Die Residuen sollten annähernd normalverteilt sein.
-
-Wir überprüfen diese Annahmen in Abschnitt 4 mithilfe grafischer Diagnosetools (Residual-Plots und Q-Q-Plots).
 
 ```{r}
 #| label: berechnung-modelle
@@ -461,7 +456,7 @@ Wir überprüfen diese Annahmen in Abschnitt 4 mithilfe grafischer Diagnosetools
 # Hier berechnen wir beide Modelle im Hintergrund, damit wir sie gleich nutzen können.
 
 # Modell 1 (Spielebene)
-mlr_M <- lm(goals ~ timeOnIce + shots + hits + primaryPosition + weight_kg, data = final_data)
+mlr_M <- lm(goals ~ I(timeOnIce/60) + shots + hits + primaryPosition + weight_kg, data = final_data)
 
 # Modell 2 (Spielerebene)
 mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + primaryPosition, data = player_stats)
@@ -469,19 +464,19 @@ mlr_M2 <- lm(avg_goals ~ avg_timeOnIce_min + avg_shots + avg_hits + weight_kg + 
 ```
 
 ### Determinanten der Torausbeute
-Während die Varianzanalyse (siehe X.X) zeigte, dass sich Positionen unterscheiden, quantifiziert die Regressionsanalyse, welche Faktoren (wie Schüsse oder Eiszeit) diesen Unterschied treiben.
+Während die Varianzanalyse (vgl. 3.1) zeigte, dass sich Positionen unterscheiden, quantifiziert die Regressionsanalyse, welche Faktoren (wie Schüsse oder Eiszeit) diesen Unterschied treiben.
 
 #### Modell 1: Analyse auf Spielebene
 
 Das initiale Modell auf Basis von Einzelspielen ($N \approx 547.000$) liefert hochsignifikante Ergebnisse für alle leistungsbezogenen Variablen ($p < 0.001$). Der Koeffizienten-Plot (Abb. XYZ) verdeutlicht die Effektstärken:
 
-1) Schussvolumen: Die Variable shots ist der stärkste positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
+1. Schussvolumen: Die Variable shots ist der stärkste positive Prädiktor. Pro zusätzlichem Schuss steigt die erwartete Toranzahl um $\approx 0.087$. Dies entspricht einer durchschnittlichen Schusseffizienz von 8,7 %.
 
-2) Physisches Spiel: Interessanterweise korreliert die Anzahl der Hits negativ mit dem Torerfolg ($\beta \approx -0.006$). Dies stützt die Hypothese, dass physisches Spiel primär in der Defensive (ohne Puckbesitz) stattfindet.
+2. Physisches Spiel: Interessanterweise korreliert die Anzahl der Hits negativ mit dem Torerfolg ($\beta \approx -0.006$). Dies stützt die Hypothese, dass physisches Spiel primär in der Defensive (ohne Puckbesitz) stattfindet.
 
-3) Gewicht: Das Körpergewicht (weight_kg) zeigt keinen signifikanten Einfluss ($p > 0.05$). Masse allein korreliert nicht mit Torgefahr.
+3. Gewicht: Das Körpergewicht (weight_kg) zeigt keinen signifikanten Einfluss ($p > 0.05$). Masse allein korreliert nicht mit Torgefahr.
 
-Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies ist bei der Modellierung einzelner Ereignisse im Sport zu erwarten, da der Ausgang eines einzelnen Spiels stark von Zufallskomponenten beeinflusst wird, die nicht durch die unabhängigen Variablen erklärt werden können.
+Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies ist bei der Modellierung einzelner Ereignisse im Sport zu erwarten, da der Ausgang eines einzelnen Spiels stark von Zufallskomponenten beeinflusst wird.
 
 
 ```{r}
@@ -496,7 +491,7 @@ Das Bestimmtheitsmaß dieses Modells ist mit $R^2 \approx 0.137$ niedrig. Dies i
 
 # Plot 1: Boxplot
 p1 <- ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(goals))) +
-  geom_boxplot(alpha = 0.7, show.legend = TRUE) + 
+  geom_boxplot(alpha = 0.7, show.legend = FALSE) + 
   labs(
     title = "Schüsse vs. Tore",
     x = "Erzielte Tore",
@@ -507,13 +502,22 @@ p1 <- ggplot(final_data, aes(x = as.factor(goals), y = shots, fill = as.factor(g
 # Plot 2: Koeffizienten
 p2 <- tidy(mlr_M, conf.int = TRUE) %>%
   filter(term != "(Intercept)") %>%
+  
+  mutate(term = case_when(
+    term == "I(timeOnIce/60)" ~ "Eiszeit (min)",
+    term == "shots" ~ "Schüsse",
+    term == "hits" ~ "Hits",
+    term == "weight_kg" ~ "Gewicht (kg)",
+    TRUE ~ term
+  )) %>%
+  
   ggplot(aes(x = estimate, y = reorder(term, estimate))) +
   # 0 rausnehmen
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") +
   #Fehlerbalken, Konfidenz
   geom_errorbarh(aes(xmin = conf.low, xmax = conf.high), height = 0.2, color = "gray20") +
   #Schätzwerte als Punkte
-  geom_point(size = 3, color = "darkblue") +
+  geom_point(alpha = 0.7, size = 3, color = "darkblue") +
   labs(
     title = "Effektstärke (Modell 1)",
     x = "Beta-Koeffizienten",
@@ -532,24 +536,20 @@ p1 + p2
 tidy(mlr_M) %>%
   select(term, estimate, p.value) %>%
    mutate(term = case_when(
-    term == "timeOnIce" ~ "Eiszeit (min)",
+    term == "I(timeOnIce/60)" ~ "Eiszeit (min)",
     term == "shots" ~ "Schüsse",
     term == "weight_kg" ~ "Gewicht (kg)",
     term == "hits" ~ "Hits",
     TRUE ~ term # alle anderen behalten
   )) %>%
   mutate(across(where(is.numeric), \(x) round(x,6))) %>% # Rundung
-  kable(caption = "Tabelle 1: Ergebnisse der Regression auf Spielebene")
+  kable(caption = "Ergebnisse der Regression auf Spielebene")
 
 ```
 
-Das Modell auf Spielebene ($N \approx 547.000$) zeigt hochsignifikante Zusammenhänge ($p < 0.001$): Während jeder zusätzliche Torschuss (shots, $\beta \approx 0.087$) die Erfolgswahrscheinlichkeit erhöht, korreliert physisches Spiel (hits) negativ mit dem Torerfolg.
+#### Modell 2: Analyse auf Spielerebene
 
-#### Modell 2: Analyse auf Spielebene
-
-Durch die Aggregation auf Durchschnittswerte pro Spieler wird die Varianz stabilisiert.
-
-Das Bestimmtheitsmaß steigt drastisch auf $R^2 = 0.79$.
+Durch die Aggregation auf Durchschnittswerte pro Spieler wird die Varianz stabilisiert. Das Bestimmtheitsmaß steigt drastisch auf $R^2 = 0.79$.
 
 Das bedeutet: Während wir ein einzelnes Tor kaum vorhersagen können, lässt sich die langfristige Leistungsstärke eines Spielers zu einem großen Teil durch seine Schussfrequenz, Eiszeit und Position erklären.
 Der Vergleich der Koeffizienten-Plots zeigt zwar, dass die Konfidenzintervalle im aggregierten Model aufgrund der deutlich reduzierten Stichprobengröße ($N_{Spieler} \ll N_{Spiele}$) erwartungsgemäß breiter ausfallen.
@@ -582,9 +582,18 @@ p3 <- ggplot(player_stats, aes(x = avg_shots, y = avg_goals, color = primaryPosi
 # Plot 2: Koeffizienten
 p4 <- tidy(mlr_M2, conf.int = TRUE) %>%
   filter(term != "(Intercept)") %>%
+  
+  mutate(term = case_when(
+    term == "avg_timeOnIce_min" ~ "Eiszeit (Ø min)",
+    term == "avg_shots" ~ "Schüsse (Ø)",
+    term == "avg_hits" ~ "Hits (Ø)",
+    term == "weight_kg" ~ "Gewicht (kg)",
+    TRUE ~ term
+  )) %>%
+  
   ggplot(aes(x = estimate, y = reorder(term, estimate), xmin = conf.low, xmax = conf.high)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "red") + 
-  geom_point(size = 3, color = "darkblue") + 
+  geom_point(alpha = 0.7, size = 3, color = "darkblue") + 
   geom_errorbarh(height = 0.2, color = "gray20") +
   labs(
     title = "Effektstärken (Modell 2)",
@@ -604,22 +613,19 @@ p3 + p4
 tidy(mlr_M2) %>%
   select(term, estimate, p.value) %>%
   mutate(term = case_when(
-    term == "avg_timeOnIce_min" ~ "Eiszeit (min)",
+    term == "avg_timeOnIce_min" ~ "Eiszeit (Ø min)",
     term == "avg_shots" ~ "Schüsse (Ø)",
     term == "weight_kg" ~ "Gewicht (kg)",
     term == "avg_hits" ~ "Hits (Ø)",
     TRUE ~ term # alle anderen behalten
   )) %>%
   mutate(across(where(is.numeric), \(x) round(x,6))) %>%
-  kable(caption = "Tabelle 2: Ergebnisse der Regression auf Spielerebene")
+  kable(caption = "Ergebnisse der Regression auf Spielerebene")
 ```
-
-Durch die Aggregation auf den Durchschnittsspieler steigt die Erklärkraft des Modells massiv an ($R^2 = 0.79$). Die Schussfrequenz (Schüsse (Ø)) bestätigt sich hierbei als der dominante Prädiktor für die langfristige Leistungsstärke eines Spielers.
 
 
 # Ergebnisse und Schlussfolgerungen
 ## Marius
-
 
 Zur Überprüfung zentraler Modellannahmen der multiplen linearen Regression werden im Folgenden diagnostische Residuenplost betrachtet. 
 Insbesondere erlaubt der Plot der Residuen gegen die fitted Werte eine Beurteilung der Linearitätsannahme und der Homoskedastizität, 
